@@ -483,7 +483,7 @@ end
 local previous = environment.AXIOM_SEAS or environment.AXIOM_SEA1
 if type(previous) == "table" and type(previous.Destroy) == "function" then
     local ok, problem = pcall(previous.Destroy)
-    if not ok then warn("[AXIOM] Cleanup bản cũ: " .. tostring(problem)) end
+    if not ok then warn("[YuseiHub] Cleanup bản cũ: " .. tostring(problem)) end
 end
 local App = {alive = true, token = 0, mode = "off", status = "Đang kiểm tra cấu trúc game",
     config = Core.settings(), connections = {}, threads = {}, logs = {}, markers = {}, collisions = {},
@@ -5339,7 +5339,10 @@ function Overlays:SetWatermark(on)
             if custom and custom ~= "" then table.insert(parts, tostring(custom)) end
             if style.Text ~= "" then table.insert(parts, style.Text) end
             if style.User then table.insert(parts, Services.Players.LocalPlayer.DisplayName) end
-            if style.Fps then table.insert(parts, fps .. " fps") end
+            if style.Fps then
+                local fpsCol = (fps >= 50 and "#3EE8A6") or (fps >= 30 and "#FFB848") or "#FF627E"
+                table.insert(parts, string.format('<font color="%s">%d fps</font>', fpsCol, fps))
+            end
             if style.Ping then
                 local ping = 0
                 pcall(function() ping = math.floor(Services.Players.LocalPlayer:GetNetworkPing() * 1000 + 0.5) end)
@@ -5348,10 +5351,11 @@ function Overlays:SetWatermark(on)
             if style.Time then table.insert(parts, os.date("%H:%M")) end
             text.Text = table.concat(parts, string.format(' <font color="%s">|</font> ', muted))
         end
-        window.Maid:Give(Services.RunService.RenderStepped:Connect(function(dt)
+        window.Maid:Give(Services.RunService.Heartbeat:Connect(function(dt)
+            if not frame.Visible then return end
             frames += 1
             elapsed += dt
-            if elapsed < 0.5 or not frame.Visible then return end
+            if elapsed < 0.8 then return end
             fps = math.floor(frames / elapsed + 0.5)
             frames, elapsed = 0, 0
             paint()
@@ -7257,6 +7261,7 @@ function Window.new(library, def)
     elseif def.Theme then
         Theme.UsePalette(def.Theme)
     end
+    self.Theme = Theme
     if def.ThemeOverrides then Theme.Set(def.ThemeOverrides) end
     self.Maid:Give(Theme.Changed:Connect(function() self:SaveState() end))
     Notification.SetPosition(self.Interface.NotifyPosition)
@@ -7460,6 +7465,155 @@ function Window:_build()
         },
         Parent = root,
     })
+    -- Hiệu ứng Aurora Ambient Orbs mềm trôi nền (C++ TweenService thuần, tự đổi màu theo Theme)
+    do
+        local function addOrb(sz, p1, p2, token, tr, dur)
+            local orb = Util.New("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = p1,
+                Size = UDim2.fromOffset(sz, sz),
+                BackgroundTransparency = tr,
+                BorderSizePixel = 0,
+                Active = false,
+                ZIndex = 0,
+                Theme = { BackgroundColor3 = token, Visible = "Gradient" },
+                Parent = root,
+            })
+            Util.Corner(UDim.new(1, 0), orb)
+            local og = Instance.new("UIGradient", orb)
+            og.Rotation = 45
+            og.Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0.18),
+                NumberSequenceKeypoint.new(0.7, 0.78),
+                NumberSequenceKeypoint.new(1, 1),
+            })
+            local ot = Services.TweenService:Create(orb, TweenInfo.new(dur, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Position = p2 })
+            ot:Play()
+            self.Maid:Give(function() pcall(function() ot:Cancel() end) end)
+        end
+        addOrb(280, UDim2.new(0.12, 0, 0.14, 0), UDim2.new(0.24, 0, 0.24, 0), "Accent", 0.89, 8.0)
+        addOrb(240, UDim2.new(0.88, 0, 0.84, 0), UDim2.new(0.74, 0, 0.72, 0), "AccentAlt", 0.90, 9.5)
+
+        -- Tuyết rơi Parallax 3 tầng + Ánh kính Specular + Dây đèn nháy Noel (C++ TweenService -> 0% CPU Lua)
+        local snowLayer = Util.New("Frame", {
+            Name = "YuseiNoelSnowLayer",
+            Size = UDim2.fromScale(1, 1),
+            BackgroundTransparency = 1,
+            ClipsDescendants = true,
+            Active = false,
+            ZIndex = 1,
+            Parent = root,
+        })
+        for i = 1, 14 do
+            local tier = i % 3
+            local sz = (tier == 0 and 3) or (tier == 1 and 5) or 7
+            local sx = ((i * 41 + tier * 17) % 94) / 100 + 0.03
+            local drift = (tier == 0 and 0.04) or (tier == 1 and 0.06) or -0.05
+            local dur = (tier == 0 and (11 + (i % 3))) or (tier == 1 and (7.5 + (i % 3) * 0.8)) or (5.8 + (i % 3) * 0.7)
+            local fl = Util.New("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.new(sx, 0, -0.08 - ((i % 4) * 0.05), 0),
+                Size = UDim2.fromOffset(sz, sz),
+                BackgroundColor3 = (i % 3 == 0) and Color3.fromRGB(204, 240, 255) or Color3.fromRGB(255, 252, 255),
+                BackgroundTransparency = (tier == 0 and 0.58) or (tier == 1 and 0.38) or 0.74,
+                Active = false,
+                ZIndex = 1,
+                Parent = snowLayer,
+            })
+            Util.Corner(UDim.new(1, 0), fl)
+            local stw = Services.TweenService:Create(
+                fl,
+                TweenInfo.new(dur, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, false, (i * 0.45) % 4.8),
+                { Position = UDim2.new(math.clamp(sx + drift, 0.02, 0.98), 0, 1.12, 0) }
+            )
+            stw:Play()
+            self.Maid:Give(function() pcall(function() stw:Cancel() end) end)
+        end
+
+        local rim = Util.New("Frame", {
+            Name = "YuseiSpecularRim",
+            Position = UDim2.new(0, 20, 0, 0),
+            Size = UDim2.new(1, -40, 0, 1),
+            BackgroundColor3 = Color3.fromRGB(255, 248, 246),
+            BackgroundTransparency = 0.5,
+            Active = false,
+            ZIndex = 12,
+            Parent = root,
+        })
+        Util.New("UIGradient", {
+            Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 1),
+                NumberSequenceKeypoint.new(0.25, 0.25),
+                NumberSequenceKeypoint.new(0.5, 0),
+                NumberSequenceKeypoint.new(0.75, 0.25),
+                NumberSequenceKeypoint.new(1, 1),
+            }),
+            Parent = rim,
+        })
+
+        local garland = Util.New("Frame", {
+            Name = "YuseiNoelGarland",
+            Size = UDim2.new(1, 0, 0, 14),
+            BackgroundTransparency = 1,
+            Active = false,
+            ZIndex = 11,
+            Parent = root,
+        })
+        Util.New("Frame", {
+            Position = UDim2.new(0, 18, 0, 2),
+            Size = UDim2.new(1, -36, 0, 1),
+            BackgroundColor3 = Color3.fromRGB(115, 70, 78),
+            BackgroundTransparency = 0.48,
+            Active = false,
+            ZIndex = 11,
+            Parent = garland,
+        })
+        local bulbCols = {
+            Color3.fromRGB(255, 74, 98),
+            Color3.fromRGB(255, 212, 102),
+            Color3.fromRGB(68, 232, 154),
+            Color3.fromRGB(132, 228, 255),
+        }
+        for i = 1, 13 do
+            local frac = i / 14
+            local sag = math.floor(math.sin(frac * math.pi) * 3.5 + 0.5)
+            local col = bulbCols[((i - 1) % #bulbCols) + 1]
+            local g = Util.New("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.new(frac, 0, 0, 5 + sag),
+                Size = UDim2.fromOffset(11, 11),
+                BackgroundColor3 = col,
+                BackgroundTransparency = 0.72,
+                Active = false,
+                ZIndex = 11,
+                Parent = garland,
+            })
+            Util.Corner(UDim.new(1, 0), g)
+            local b = Util.New("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.new(frac, 0, 0, 5 + sag),
+                Size = UDim2.fromOffset(4, 5),
+                BackgroundColor3 = col,
+                BackgroundTransparency = 0.08,
+                Active = false,
+                ZIndex = 12,
+                Parent = garland,
+            })
+            Util.Corner(UDim.new(1, 0), b)
+            local d = 1.15 + ((i % 3) * 0.32)
+            local dl = (i % 4) * 0.25
+            local gtw = Services.TweenService:Create(g, TweenInfo.new(d, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, dl), {
+                BackgroundTransparency = 0.94,
+                Size = UDim2.fromOffset(6, 6),
+            })
+            local btw = Services.TweenService:Create(b, TweenInfo.new(d, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, dl), {
+                BackgroundTransparency = 0.45,
+            })
+            gtw:Play()
+            btw:Play()
+            self.Maid:Give(function() pcall(function() gtw:Cancel(); btw:Cancel() end) end)
+        end
+    end
     self.UIScale = Util.New("UIScale", { Parent = root })
 
     -- topbar ------------------------------------------------------------------
@@ -9540,7 +9694,7 @@ local Presets = import("Themes/Presets")
 local Theme = {
     Presets = Presets,
     Changed = Signal.new(),
-    Palette = "Yusei Aurora",
+    Palette = "Noel Crimson",
     Current = {} :: { [string]: any },
 }
 
@@ -9758,7 +9912,7 @@ function Theme.Import(data)
 end
 
 do
-    for key, value in (Presets["Yusei Aurora"] or Presets.Sapphire) do Theme.Current[key] = value end
+    for key, value in (Presets["Noel Crimson"] or Presets["Yusei Aurora"] or Presets.Sapphire) do Theme.Current[key] = value end
     for key, value in Theme.StyleDefaults do Theme.Current[key] = value end
 end
 
@@ -13223,7 +13377,56 @@ local function palette(p)
 end
 
 return {
-    Order = { "Yusei Aurora", "Sakura Glow", "Cyber Neon", "Halloween Void", "Sapphire", "Obsidian", "Midnight", "Ocean", "Emerald", "Amber", "Crimson", "Rose", "Paper" },
+    Order = { "Noel Crimson", "Frost Winter", "Pine Gold", "Candy Cane", "Yusei Aurora", "Sakura Glow", "Cyber Neon", "Frost Diamond", "Halloween Void", "Sapphire", "Obsidian", "Midnight", "Ocean", "Emerald", "Amber", "Crimson", "Rose", "Paper" },
+
+    ["Noel Crimson"] = palette({
+        Accent = rgb(235, 58, 84), AccentAlt = rgb(255, 206, 118),
+        Background = rgb(16, 9, 14), BackgroundAlt = rgb(52, 16, 28),
+        Surface = rgb(26, 14, 21), SurfaceHover = rgb(40, 21, 32),
+        Elevated = rgb(36, 19, 29), ElevatedHover = rgb(52, 27, 42),
+        Stroke = rgb(118, 52, 72), Divider = rgb(68, 32, 46),
+        Text = rgb(255, 248, 246), TextDim = rgb(208, 174, 186), TextMuted = rgb(146, 110, 124),
+        Success = rgb(62, 224, 148), Warning = rgb(255, 208, 98), Danger = rgb(255, 92, 114),
+    }),
+
+    ["Frost Winter"] = palette({
+        Accent = rgb(118, 206, 255), AccentAlt = rgb(216, 246, 255),
+        Background = rgb(9, 14, 24), BackgroundAlt = rgb(22, 40, 68),
+        Surface = rgb(15, 23, 38), SurfaceHover = rgb(24, 36, 58),
+        Elevated = rgb(22, 34, 56), ElevatedHover = rgb(34, 50, 80),
+        Stroke = rgb(72, 108, 154), Divider = rgb(44, 68, 102),
+        Text = rgb(246, 252, 255), TextDim = rgb(170, 198, 226), TextMuted = rgb(112, 138, 172),
+        OnAccent = rgb(8, 16, 28),
+    }),
+
+    ["Pine Gold"] = palette({
+        Accent = rgb(52, 218, 142), AccentAlt = rgb(255, 212, 106),
+        Background = rgb(8, 17, 14), BackgroundAlt = rgb(18, 46, 36),
+        Surface = rgb(14, 28, 23), SurfaceHover = rgb(22, 44, 36),
+        Elevated = rgb(20, 40, 32), ElevatedHover = rgb(30, 58, 46),
+        Stroke = rgb(58, 108, 86), Divider = rgb(36, 68, 54),
+        Text = rgb(246, 255, 249), TextDim = rgb(164, 198, 182), TextMuted = rgb(104, 138, 122),
+        OnAccent = rgb(8, 22, 16),
+    }),
+
+    ["Candy Cane"] = palette({
+        Accent = rgb(255, 86, 126), AccentAlt = rgb(134, 246, 222),
+        Background = rgb(21, 10, 17), BackgroundAlt = rgb(62, 20, 40),
+        Surface = rgb(33, 16, 26), SurfaceHover = rgb(48, 24, 38),
+        Elevated = rgb(46, 23, 37), ElevatedHover = rgb(66, 33, 52),
+        Stroke = rgb(132, 58, 86), Divider = rgb(76, 36, 54),
+        Text = rgb(255, 248, 252), TextDim = rgb(214, 176, 194), TextMuted = rgb(150, 114, 134),
+    }),
+
+    ["Frost Diamond"] = palette({
+        Accent = rgb(132, 208, 255), AccentAlt = rgb(174, 242, 255),
+        Background = rgb(9, 13, 21), BackgroundAlt = rgb(24, 38, 62),
+        Surface = rgb(15, 21, 33), SurfaceHover = rgb(23, 32, 49),
+        Elevated = rgb(24, 34, 52), ElevatedHover = rgb(34, 46, 70),
+        Stroke = rgb(72, 102, 144), Divider = rgb(44, 64, 96),
+        Text = rgb(244, 250, 255), TextDim = rgb(164, 188, 218), TextMuted = rgb(108, 130, 162),
+        OnAccent = rgb(8, 16, 26),
+    }),
 
     ["Yusei Aurora"] = palette({
         Accent = rgb(154, 108, 255), AccentAlt = rgb(68, 212, 255),
@@ -13738,16 +13941,46 @@ function UI.emergencyControls()
         return t
     end
 
-    local function attachClampedDrag(btn, padX, padY, onTap)
-        local dragging, moved, dragStart, sx, sy = false, false, nil, 0, 0
-        btn.InputBegan:Connect(function(input)
+    local dockPosFolder = "YuseiHub_Dungeon_" .. tostring(player.UserId)
+    local dockPosFile = dockPosFolder .. "/dock_pos.json"
+    local savedDock = {}
+    pcall(function()
+        if isfile and readfile and isfile(dockPosFile) then
+            local d = Services.HttpService:JSONDecode(readfile(dockPosFile))
+            if type(d) == "table" then savedDock = d end
+        end
+    end)
+    local function saveDockPos()
+        pcall(function()
+            if writefile and isfolder and makefolder then
+                if not isfolder(dockPosFolder) then makefolder(dockPosFolder) end
+                writefile(dockPosFile, Services.HttpService:JSONEncode(savedDock))
+            end
+        end)
+    end
+
+    local function attachClampedDrag(hitBtn, moveTarget, padX, padY, onTap, saveKey, onLongPress, onEnd)
+        local dragging, moved, longFired, holdToken, dragStart, sx, sy = false, false, false, 0, nil, 0, 0
+        hitBtn.InputBegan:Connect(function(input)
             if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                dragging, moved, dragStart = true, false, input.Position
+                dragging, moved, longFired, dragStart = true, false, false, input.Position
                 local cam = World.CurrentCamera
                 local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
-                local p = btn.Position
+                local p = moveTarget.Position
                 sx = p.X.Scale * vp.X + p.X.Offset
                 sy = p.Y.Scale * vp.Y + p.Y.Offset
+                if onLongPress then
+                    holdToken = holdToken + 1
+                    local myTok = holdToken
+                    task.delay(0.45, function()
+                        if dragging and not moved and holdToken == myTok and App.alive then
+                            longFired = true
+                            dragging = false
+                            if onEnd then onEnd() end
+                            onLongPress()
+                        end
+                    end)
+                end
             end
         end)
         bind(UIS.InputChanged, function(input)
@@ -13759,30 +13992,73 @@ function UI.emergencyControls()
                     local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
                     local nx = math.clamp(sx + d.X, padX, math.max(padX, vp.X - padX))
                     local ny = math.clamp(sy + d.Y, padY, math.max(padY, vp.Y - padY))
-                    btn.Position = UDim2.fromOffset(nx, ny)
+                    moveTarget.Position = UDim2.fromOffset(nx, ny)
                 end
             end
         end)
         bind(UIS.InputEnded, function(input)
-            if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
-                dragging = false
-                if not moved and onTap then onTap() end
+            if (dragging or longFired) and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+                local wasLong = longFired
+                dragging, longFired = false, false
+                holdToken = holdToken + 1
+                if onEnd then onEnd() end
+                if wasLong then return end
+                if moved and saveKey then
+                    local p = moveTarget.Position
+                    savedDock[saveKey] = { x = math.floor(p.X.Offset + 0.5), y = math.floor(p.Y.Offset + 0.5) }
+                    saveDockPos()
+                elseif not moved and onTap then
+                    onTap()
+                end
             end
         end)
     end
 
-    -- 1. Icon Mèo Cute Aurora nổi (kéo thả kẹp biên + nhún nảy lò xo + 0% lag)
+    -- 1. Icon Mèo Cute Aurora nổi (hào quang thật sự phía sau + lưu vị trí + giữ/chuột phải Quick Menu)
+    local catHolder = Instance.new("Frame")
+    catHolder.Name = "YuseiCatHolder"
+    catHolder.AnchorPoint = Vector2.new(0.5, 0.5)
+    catHolder.Size = UDim2.fromOffset(56, 56)
+    if type(savedDock.cat) == "table" and type(savedDock.cat.x) == "number" and type(savedDock.cat.y) == "number" then
+        local cam = World.CurrentCamera
+        local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+        catHolder.Position = UDim2.fromOffset(math.clamp(savedDock.cat.x, 34, math.max(34, vp.X - 34)), math.clamp(savedDock.cat.y, 34, math.max(34, vp.Y - 34)))
+    else
+        catHolder.Position = UDim2.new(0, 44, 0.5, 0)
+    end
+    catHolder.BackgroundTransparency = 1
+    catHolder.BorderSizePixel = 0
+    catHolder.ZIndex = 10
+    catHolder.Parent = gui
+
+    local catHalo = Instance.new("Frame")
+    catHalo.AnchorPoint = Vector2.new(0.5, 0.5)
+    catHalo.Position = UDim2.fromScale(0.5, 0.5)
+    catHalo.Size = UDim2.fromOffset(64, 64)
+    catHalo.BackgroundColor3 = Color3.fromRGB(235, 58, 84)
+    catHalo.BackgroundTransparency = 0.78
+    catHalo.BorderSizePixel = 0
+    catHalo.Active = false
+    catHalo.ZIndex = 1
+    catHalo.Parent = catHolder
+    Instance.new("UICorner", catHalo).CornerRadius = UDim.new(1, 0)
+    TS:Create(catHalo, TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+        Size = UDim2.fromOffset(74, 74),
+        BackgroundTransparency = 0.92,
+    }):Play()
+
     local catBtn = Instance.new("TextButton")
     catBtn.Name = "YuseiCatToggle"
     catBtn.AnchorPoint = Vector2.new(0.5, 0.5)
-    catBtn.Size = UDim2.fromOffset(56, 56)
-    catBtn.Position = UDim2.new(0, 44, 0.5, 0)
-    catBtn.BackgroundColor3 = Color3.fromRGB(16, 17, 34)
+    catBtn.Size = UDim2.fromScale(1, 1)
+    catBtn.Position = UDim2.fromScale(0.5, 0.5)
+    catBtn.BackgroundColor3 = Color3.fromRGB(22, 11, 18)
     catBtn.BackgroundTransparency = 0.04
     catBtn.AutoButtonColor = false
     catBtn.Text = ""
     catBtn.BorderSizePixel = 0
-    catBtn.Parent = gui
+    catBtn.ZIndex = 3
+    catBtn.Parent = catHolder
     Instance.new("UICorner", catBtn).CornerRadius = UDim.new(1, 0)
 
     local catScale = Instance.new("UIScale", catBtn)
@@ -13792,10 +14068,10 @@ function UI.emergencyControls()
     catStroke.Transparency = 0.12
     local catGrad = Instance.new("UIGradient", catStroke)
     catGrad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(154, 108, 255)),
-        ColorSequenceKeypoint.new(0.35, Color3.fromRGB(68, 212, 255)),
-        ColorSequenceKeypoint.new(0.7, Color3.fromRGB(255, 126, 196)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(154, 108, 255)),
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(235, 58, 84)),
+        ColorSequenceKeypoint.new(0.35, Color3.fromRGB(255, 206, 118)),
+        ColorSequenceKeypoint.new(0.7, Color3.fromRGB(142, 232, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(235, 58, 84)),
     })
     TS:Create(catGrad, TweenInfo.new(3.4, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
 
@@ -13832,6 +14108,48 @@ function UI.emergencyControls()
     end
     makeEar(UDim2.fromOffset(2, 0), 19)
     makeEar(UDim2.new(1, -14, 0, 0), -19)
+
+    -- Mũ Ông Già Noel Vector trên đầu Mèo
+    local sHat = Instance.new("Frame")
+    sHat.AnchorPoint = Vector2.new(0.5, 1)
+    sHat.Position = UDim2.new(0.47, 0, 0, 10)
+    sHat.Size = UDim2.fromOffset(21, 13)
+    sHat.Rotation = -14
+    sHat.BackgroundTransparency = 1
+    sHat.Active = false
+    sHat.ZIndex = 9
+    sHat.Parent = rig
+    local sCap = Instance.new("Frame")
+    sCap.AnchorPoint = Vector2.new(0.5, 1)
+    sCap.Position = UDim2.new(0.5, 0, 1, -2)
+    sCap.Size = UDim2.fromOffset(14, 10)
+    sCap.Rotation = -8
+    sCap.BackgroundColor3 = Color3.fromRGB(232, 42, 68)
+    sCap.BorderSizePixel = 0
+    sCap.Active = false
+    sCap.ZIndex = 9
+    sCap.Parent = sHat
+    Instance.new("UICorner", sCap).CornerRadius = UDim.new(0, 6)
+    local sBrim = Instance.new("Frame")
+    sBrim.AnchorPoint = Vector2.new(0.5, 1)
+    sBrim.Position = UDim2.new(0.5, 0, 1, 0)
+    sBrim.Size = UDim2.fromOffset(19, 4)
+    sBrim.BackgroundColor3 = Color3.fromRGB(255, 252, 255)
+    sBrim.BorderSizePixel = 0
+    sBrim.Active = false
+    sBrim.ZIndex = 10
+    sBrim.Parent = sHat
+    Instance.new("UICorner", sBrim).CornerRadius = UDim.new(1, 0)
+    local sPom = Instance.new("Frame")
+    sPom.AnchorPoint = Vector2.new(0.5, 0.5)
+    sPom.Position = UDim2.new(0.14, 0, 0.28, 0)
+    sPom.Size = UDim2.fromOffset(5, 5)
+    sPom.BackgroundColor3 = Color3.fromRGB(255, 252, 255)
+    sPom.BorderSizePixel = 0
+    sPom.Active = false
+    sPom.ZIndex = 11
+    sPom.Parent = sHat
+    Instance.new("UICorner", sPom).CornerRadius = UDim.new(1, 0)
 
     local head = Instance.new("Frame")
     head.AnchorPoint = Vector2.new(0.5, 1)
@@ -13942,16 +14260,153 @@ function UI.emergencyControls()
     catBtn.MouseButton1Up:Connect(function()
         tw(catScale, TweenInfo.new(0.26, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out), { Scale = catHov and 1.12 or 1 }, "sc")
     end)
-    attachClampedDrag(catBtn, 34, 34, function()
+    -- Quick Action Popover (chuột phải hoặc giữ 0.45s trên Icon Mèo) + nền bắt click ngoài
+    local qpBackdrop = Instance.new("TextButton")
+    qpBackdrop.Size = UDim2.fromScale(1, 1)
+    qpBackdrop.BackgroundTransparency = 1
+    qpBackdrop.Text = ""
+    qpBackdrop.AutoButtonColor = false
+    qpBackdrop.Visible = false
+    qpBackdrop.ZIndex = 29
+    qpBackdrop.Parent = gui
+
+    local qp = Instance.new("Frame")
+    qp.Name = "YuseiDungeonQuickMenu"
+    qp.Size = UDim2.fromOffset(182, 0)
+    qp.AutomaticSize = Enum.AutomaticSize.Y
+    qp.BackgroundColor3 = Color3.fromRGB(20, 11, 17)
+    qp.BackgroundTransparency = 0.04
+    qp.BorderSizePixel = 0
+    qp.Visible = false
+    qp.ZIndex = 30
+    qp.Parent = gui
+    Instance.new("UICorner", qp).CornerRadius = UDim.new(0, 14)
+    local qpScale = Instance.new("UIScale", qp)
+    local qpSt = Instance.new("UIStroke", qp)
+    qpSt.Thickness = 1.4
+    qpSt.Color = Color3.fromRGB(235, 58, 84)
+    qpSt.Transparency = 0.22
+    local qpPad = Instance.new("UIPadding", qp)
+    qpPad.PaddingTop, qpPad.PaddingBottom, qpPad.PaddingLeft, qpPad.PaddingRight = UDim.new(0, 7), UDim.new(0, 7), UDim.new(0, 7), UDim.new(0, 7)
+    local qpList = Instance.new("UIListLayout", qp)
+    qpList.Padding = UDim.new(0, 4)
+    qpList.SortOrder = Enum.SortOrder.LayoutOrder
+
+    -- Đồng bộ trực tiếp màu Icon Mèo & Quick Menu theo Theme OasisUI đang chọn
+    local function syncDockTheme()
+        local T = UI.window and UI.window.Theme and UI.window.Theme.Current
+        if not T then return end
+        catHalo.BackgroundColor3 = T.Accent
+        catBtn.BackgroundColor3 = T.Background
+        qp.BackgroundColor3 = T.Background
+        qpSt.Color = T.Accent
+        catGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, T.Accent),
+            ColorSequenceKeypoint.new(0.45, T.AccentAlt),
+            ColorSequenceKeypoint.new(0.8, Color3.fromRGB(162, 240, 255)),
+            ColorSequenceKeypoint.new(1, T.Accent),
+        })
+    end
+    syncDockTheme()
+    if UI.window and UI.window.Theme and UI.window.Theme.Changed then
+        bind(UI.window.Theme.Changed, syncDockTheme)
+    end
+
+    local qpOpen = false
+    local function closeQP()
+        if not qpOpen then return end
+        qpOpen = false
+        qpBackdrop.Visible = false
+        tw(qpScale, TweenInfo.new(0.14), { Scale = 0.88 }, "sc")
+        task.delay(0.15, function()
+            if not qpOpen and qp and qp.Parent then qp.Visible = false end
+        end)
+    end
+    qpBackdrop.MouseButton1Click:Connect(closeQP)
+    local noelThemes = { "Noel Crimson", "Frost Winter", "Pine Gold", "Candy Cane", "Yusei Aurora" }
+    local function rebuildQP()
+        for _, ch in ipairs(qp:GetChildren()) do
+            if ch:IsA("TextButton") then ch:Destroy() end
+        end
+        local curPal = (UI.window and UI.window.Theme and UI.window.Theme.Palette) or "Noel Crimson"
+        local items = {
+            { lbl = "Mở / Ẩn YuseiHub Noel", col = Color3.fromRGB(255, 212, 134), fn = function() if UI.window then UI.window:Toggle() end end },
+            { lbl = "❄ Đổi Theme (" .. tostring(curPal) .. ")", col = Color3.fromRGB(142, 232, 255), fn = function()
+                if UI.window and UI.window.Theme then
+                    local idx = table.find(noelThemes, UI.window.Theme.Palette) or 0
+                    UI.window.Theme.UsePalette(noelThemes[(idx % #noelThemes) + 1])
+                end
+            end },
+            { lbl = "■ Dừng Toàn Bộ", col = Color3.fromRGB(255, 114, 142), fn = Engine.stopAll },
+            { lbl = "FPS Boost: " .. (App.fpsBoost and "BẬT" or "TẮT"), col = Color3.fromRGB(255, 206, 98), fn = function() Engine.setFpsBoost(not App.fpsBoost) end },
+            { lbl = "3D Render: " .. (App.renderOff and "TẮT" or "BẬT"), col = Color3.fromRGB(62, 232, 166), fn = function()
+                App.renderOff = not (App.renderOff == true)
+                pcall(function() Services.RunService:Set3dRenderingEnabled(not App.renderOff) end)
+            end },
+            { lbl = "Watermark FPS/Ping", col = Color3.fromRGB(168, 226, 255), fn = function()
+                if UI.window and UI.window.Overlays then
+                    local nextWm = not (UI.window.Interface.Watermark == true)
+                    UI.window.Interface.Watermark = nextWm
+                    UI.window.Overlays:SetWatermark(nextWm)
+                end
+            end },
+            { lbl = "Copy JobId Server", col = Color3.fromRGB(255, 184, 204), fn = function()
+                if type(setclipboard) == "function" then pcall(setclipboard, tostring(game.JobId or "")) end
+            end },
+        }
+        for idx, it in ipairs(items) do
+            local b = Instance.new("TextButton")
+            b.LayoutOrder = idx
+            b.Size = UDim2.new(1, 0, 0, 26)
+            b.BackgroundColor3 = Color3.fromRGB(20, 22, 40)
+            b.AutoButtonColor = false
+            b.Font = Enum.Font.GothamBold
+            b.TextSize = 11
+            b.TextColor3 = it.col
+            b.TextXAlignment = Enum.TextXAlignment.Left
+            b.Text = "  " .. it.lbl
+            b.ZIndex = 31
+            b.Parent = qp
+            Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+            b.MouseEnter:Connect(function() tw(b, TweenInfo.new(0.12), { BackgroundColor3 = Color3.fromRGB(32, 35, 62) }, "bg") end)
+            b.MouseLeave:Connect(function() tw(b, TweenInfo.new(0.12), { BackgroundColor3 = Color3.fromRGB(20, 22, 40) }, "bg") end)
+            b.MouseButton1Click:Connect(function() closeQP(); it.fn() end)
+        end
+    end
+    local function openQP()
+        if qpOpen then closeQP(); return end
+        rebuildQP()
+        local cam = World.CurrentCamera
+        local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+        local p = catHolder.Position
+        local cx, cy = p.X.Scale * vp.X + p.X.Offset, p.Y.Scale * vp.Y + p.Y.Offset
+        qp.Position = UDim2.fromOffset((cx + 218 < vp.X) and (cx + 38) or math.max(10, cx - 212), math.clamp(cy - 70, 14, math.max(14, vp.Y - 190)))
+        qpBackdrop.Visible = true
+        qp.Visible = true
+        qpOpen = true
+        qpScale.Scale = 0.86
+        tw(qpScale, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }, "sc")
+    end
+    catBtn.MouseButton2Click:Connect(openQP)
+    attachClampedDrag(catBtn, catHolder, 34, 34, function()
+        closeQP()
         if UI.window then UI.window:Toggle() end
+    end, "cat", openQP, function()
+        tw(catScale, TweenInfo.new(0.24, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out), { Scale = catHov and 1.12 or 1 }, "sc")
     end)
 
-    -- 2. Nút Glass Dừng khẩn cấp gọn đẹp (kéo thả kẹp biên, phát sáng đỏ khi đang chạy auto)
+    -- 2. Nút Glass Dừng khẩn cấp gọn đẹp (lưu vị trí + kéo thả kẹp biên)
     local stopBtn = Instance.new("TextButton")
     stopBtn.Name = "YuseiStopPill"
     stopBtn.AnchorPoint = Vector2.new(0.5, 0.5)
     stopBtn.Size = UDim2.fromOffset(96, 36)
-    stopBtn.Position = UDim2.new(1, -64, 1, -44)
+    if type(savedDock.stop) == "table" and type(savedDock.stop.x) == "number" and type(savedDock.stop.y) == "number" then
+        local cam = World.CurrentCamera
+        local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+        stopBtn.Position = UDim2.fromOffset(math.clamp(savedDock.stop.x, 54, math.max(54, vp.X - 54)), math.clamp(savedDock.stop.y, 24, math.max(24, vp.Y - 24)))
+    else
+        stopBtn.Position = UDim2.new(1, -64, 1, -44)
+    end
     stopBtn.BackgroundColor3 = Color3.fromRGB(24, 16, 28)
     stopBtn.BackgroundTransparency = 0.12
     stopBtn.AutoButtonColor = false
@@ -13978,11 +14433,31 @@ function UI.emergencyControls()
         tw(stopScale, TweenInfo.new(0.16), { Scale = 1 }, "sc")
         tw(stopBtn, TweenInfo.new(0.14), { BackgroundColor3 = Color3.fromRGB(24, 16, 28) }, "bg")
     end)
-    attachClampedDrag(stopBtn, 54, 24, Engine.stopAll)
+    attachClampedDrag(stopBtn, stopBtn, 54, 24, Engine.stopAll, "stop")
 
     bind(UIS.InputBegan, function(input)
-        if input.KeyCode == Enum.KeyCode.End then Engine.stopAll() end
+        if input.KeyCode == Enum.KeyCode.Escape and qpOpen then
+            closeQP()
+        elseif input.KeyCode == Enum.KeyCode.End then
+            Engine.stopAll()
+        end
     end)
+    local cam = World.CurrentCamera
+    if cam then
+        bind(cam:GetPropertyChangedSignal("ViewportSize"), function()
+            local vp = cam.ViewportSize
+            if catHolder and catHolder.Parent then
+                local cp = catHolder.Position
+                local cx, cy = cp.X.Scale * vp.X + cp.X.Offset, cp.Y.Scale * vp.Y + cp.Y.Offset
+                catHolder.Position = UDim2.fromOffset(math.clamp(cx, 34, math.max(34, vp.X - 34)), math.clamp(cy, 34, math.max(34, vp.Y - 34)))
+            end
+            if stopBtn and stopBtn.Parent then
+                local sp = stopBtn.Position
+                local sx2, sy2 = sp.X.Scale * vp.X + sp.X.Offset, sp.Y.Scale * vp.Y + sp.Y.Offset
+                stopBtn.Position = UDim2.fromOffset(math.clamp(sx2, 54, math.max(54, vp.X - 54)), math.clamp(sy2, 24, math.max(24, vp.Y - 24)))
+            end
+        end)
+    end
 end
 
 -- Tối ưu FPS (khôi phục được) + Anti-AFK tích hợp sẵn cho YuseiHub Dungeon
@@ -14060,25 +14535,25 @@ end)
 function UI.build()
     UI.library = UI.loadLibrary()
     UI.window = UI.library:CreateWindow({
-        Title = "YuseiHub",
-        Subtitle = "Dungeon & Halloween Pro • by Yusei",
+        Title = "❄ YuseiHub Noel",
+        Subtitle = "Dungeon & Event Noel Edition • by Yusei",
         Icon = "sparkles",
         Tags = {
-            { Text = "v5.5 Pro", Color = Color3.fromRGB(154, 108, 255) },
+            { Text = "v7.0 NOEL", Color = Color3.fromRGB(235, 58, 84) },
             { Text = Catalog.label },
         },
         GuiName = "YuseiHubDungeon",
-        Folder = "YuseiHub_Dungeon_" .. tostring(player.UserId),
+        Folder = "YuseiHub_Dungeon_v7_" .. tostring(player.UserId),
         Size = UDim2.fromOffset(790, 560),
         MinSize = Vector2.new(300, 320),
-        Theme = "Yusei Aurora",
+        Theme = "Noel Crimson",
         ToggleKey = Enum.KeyCode.RightControl,
         AutoLoad = false,
         AutoSave = false,
         CloseAction = "Confirm",
         User = false,
     })
-    pcall(function() UI.window:SetWatermark("YuseiHub • " .. Catalog.label) end)
+    pcall(function() UI.window:SetWatermark("❄ YuseiHub Noel • " .. Catalog.label) end)
     UI.gui = {Destroy = function()
         pcall(function() Services.RunService:Set3dRenderingEnabled(true) end)
         if UI.emergencyGui then UI.emergencyGui:Destroy(); UI.emergencyGui = nil end

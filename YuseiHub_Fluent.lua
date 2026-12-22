@@ -1,8 +1,8 @@
 -- ============================================================================
--- YuseiHub v5.5 • Fluent Aurora Pro Edition (by Yusei)
+-- YuseiHub v6.0 • Fluent Aurora Ultimate Edition (by Yusei)
 -- Tinh nang: Portal Fruit Teleport + Smooth Farm + Reset Teleport Beta +
 --            Auto Raid + Dungeon Farm + Auto Sea 2/3 + Shop + Aurora Cat UI
---            Zero-Lag Engine + Session Cleanup (__YuseiFluent_Cleanup)
+--            Quick Action Menu • Zero-Alloc Noclip • Full Session Cleanup
 -- GitHub: https://raw.githubusercontent.com/Yuseicute/YuseiHub/main/YuseiHub_Fluent.lua
 -- ============================================================================
 
@@ -13,18 +13,74 @@ do
     if type(env.__YuseiFluent_Cleanup) == "function" then
         pcall(env.__YuseiFluent_Cleanup)
     end
-    _YFRT = { alive = true, conns = {}, guis = {} }
+    _YFRT = { alive = true, conns = {}, farmConns = {}, guis = {} }
     function _YFRT.track(c)
         if c then _YFRT.conns[#_YFRT.conns + 1] = c end
         return c
+    end
+    function _YFRT.regFarm(key, c)
+        local prev = _YFRT.farmConns[key]
+        if prev and prev ~= c then
+            pcall(function() prev:Disconnect() end)
+        end
+        _YFRT.farmConns[key] = c
+        return c
+    end
+    function _YFRT.hb(key, fn)
+        return _YFRT.regFarm(key, game:GetService("RunService").Heartbeat:Connect(function(...)
+            if _YFRT.alive then return fn(...) end
+        end))
     end
     function _YFRT.gui(g)
         if g then _YFRT.guis[#_YFRT.guis + 1] = g end
         return g
     end
+    function _YFRT.stopAllFarms(silent)
+        local flags = {
+            "IsFarming", "FarmLevel", "FarmBone", "FarmKata", "FarmAura", "FarmPhaBinh",
+            "AutoMaterial", "FarmSelectMob", "FarmDungeon", "FarmEliteHunt", "AutoRaid",
+            "AutoZou", "TravelDres", "Noclip", "AutoBusoLoop", "AutoClick", "TPNpc",
+            "FruitPickActive", "EliteActive",
+        }
+        for _, k in ipairs(flags) do env[k] = false end
+        _G.TwFruits = false
+        _G.Auto_Random_Bone = false
+        _G.TryLucky = false
+        _G.Praying = false
+        for key, c in pairs(_YFRT.farmConns) do
+            if key ~= "attack" and key ~= "bring" then
+                pcall(function() c:Disconnect() end)
+                _YFRT.farmConns[key] = nil
+            end
+        end
+        pcall(function()
+            local lp = game:GetService("Players").LocalPlayer
+            local char = lp and lp.Character
+            local hrp = char and char:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                local bc = hrp:FindFirstChild("BodyClip")
+                if bc then bc:Destroy() end
+            end
+            if char then
+                for _, p in ipairs(char:GetDescendants()) do
+                    if p:IsA("BasePart") then p.CanCollide = true end
+                end
+            end
+        end)
+        if not silent and _YFRT.Library then
+            pcall(function()
+                _YFRT.Library:Notify({ Title = "YuseiHub • Panic Stop", Content = "Đã dừng toàn bộ Farm & khôi phục nhân vật!", Duration = 3 })
+            end)
+        end
+    end
     env.__YuseiFluent_Cleanup = function()
         if not _YFRT.alive then return end
         _YFRT.alive = false
+        pcall(_YFRT.stopAllFarms, true)
+        for key, c in pairs(_YFRT.farmConns) do
+            pcall(function() c:Disconnect() end)
+            _YFRT.farmConns[key] = nil
+        end
         for _, c in ipairs(_YFRT.conns) do
             pcall(function() c:Disconnect() end)
         end
@@ -49,8 +105,8 @@ local Library = loadstring(game:HttpGetAsync("https://github.com/ActualMasterOog
 local InterfaceManager = loadstring(game:HttpGetAsync("https://raw.githubusercontent.com/ActualMasterOogway/Fluent-Renewed/master/Addons/InterfaceManager.luau"))()
 
 local Window = Library:CreateWindow({
-    Title = "YuseiHub",
-    SubTitle = "Fluent Pro • by Yusei",
+    Title = "❄ YuseiHub Noel",
+    SubTitle = "Noel Edition v7.0 • by Yusei",
     TabWidth = 160,
     Theme = "Dark",
     Acrylic = false,
@@ -1305,7 +1361,7 @@ local function doIntermediateTeleport(targetCF, speed)
 
             -- 2) Bắt buộc tween tới portal, không timeout
             do
-                while true do
+                while _YFRT.alive do
                     local c = player.Character
                     local h = c and c:FindFirstChild("HumanoidRootPart")
                     if h and (h.Position - portalPos).Magnitude <= 15 then
@@ -1331,7 +1387,7 @@ local function doIntermediateTeleport(targetCF, speed)
 
             -- 4) Bắt buộc tween tới Tiki, không timeout
             do
-                while true do
+                while _YFRT.alive do
                     local c = player.Character
                     local h = c and c:FindFirstChild("HumanoidRootPart")
                     if h then
@@ -1358,7 +1414,7 @@ local function doIntermediateTeleport(targetCF, speed)
             task.wait(0.15)
         else
             -- World1 / không request: bắt buộc tween tới đảo trung gian, không timeout
-            while true do
+            while _YFRT.alive do
                 local c = player.Character
                 local h = c and c:FindFirstChild("HumanoidRootPart")
                 if h and (h.Position - island.pos).Magnitude <= 15 then
@@ -1419,19 +1475,58 @@ screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screenGui.DisplayOrder = 2147483640
 screenGui.Parent = _uiGuiParent
 
+local _catPosFile = "YuseiHub_Fluent/cat_pos.json"
+local _initPos = UDim2.new(0, 46, 0.5, 0)
+pcall(function()
+    if isfile and readfile and isfile(_catPosFile) then
+        local d = HttpService:JSONDecode(readfile(_catPosFile))
+        if type(d) == "table" and type(d.x) == "number" and type(d.y) == "number" then
+            local cam = workspace.CurrentCamera
+            local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+            _initPos = UDim2.fromOffset(math.clamp(d.x, 34, math.max(34, vp.X - 34)), math.clamp(d.y, 34, math.max(34, vp.Y - 34)))
+        end
+    end
+end)
+
+local _catHolder = Instance.new("Frame")
+_catHolder.Name = "YuseiCatHolder"
+_catHolder.AnchorPoint = Vector2.new(0.5, 0.5)
+_catHolder.Position = _initPos
+_catHolder.Size = UDim2.fromOffset(56, 56)
+_catHolder.BackgroundTransparency = 1
+_catHolder.BorderSizePixel = 0
+_catHolder.ZIndex = 20
+_catHolder.Parent = screenGui
+
+local _tbHalo = Instance.new("Frame")
+_tbHalo.AnchorPoint = Vector2.new(0.5, 0.5)
+_tbHalo.Position = UDim2.fromScale(0.5, 0.5)
+_tbHalo.Size = UDim2.fromOffset(64, 64)
+_tbHalo.BackgroundColor3 = Color3.fromRGB(235, 58, 84)
+_tbHalo.BackgroundTransparency = 0.78
+_tbHalo.BorderSizePixel = 0
+_tbHalo.Active = false
+_tbHalo.ZIndex = 1
+_tbHalo.Parent = _catHolder
+Instance.new("UICorner", _tbHalo).CornerRadius = UDim.new(1, 0)
+TweenService:Create(_tbHalo, TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+    Size = UDim2.fromOffset(74, 74),
+    BackgroundTransparency = 0.92,
+}):Play()
+
 local toggleButton = Instance.new("TextButton")
 toggleButton.Name = "YuseiCatToggle"
 toggleButton.AnchorPoint = Vector2.new(0.5, 0.5)
-toggleButton.Size = UDim2.fromOffset(56, 56)
-toggleButton.Position = UDim2.new(0, 46, 0.5, 0)
-toggleButton.BackgroundColor3 = Color3.fromRGB(16, 17, 34)
+toggleButton.Size = UDim2.fromScale(1, 1)
+toggleButton.Position = UDim2.fromScale(0.5, 0.5)
+toggleButton.BackgroundColor3 = Color3.fromRGB(22, 11, 18)
 toggleButton.BackgroundTransparency = 0.04
 toggleButton.AutoButtonColor = false
 toggleButton.Text = ""
 toggleButton.BorderSizePixel = 0
-toggleButton.ZIndex = 20
+toggleButton.ZIndex = 3
 toggleButton.Active = true
-toggleButton.Parent = screenGui
+toggleButton.Parent = _catHolder
 Instance.new("UICorner", toggleButton).CornerRadius = UDim.new(1, 0)
 
 local _tbScale = Instance.new("UIScale", toggleButton)
@@ -1443,17 +1538,17 @@ _tbStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 
 local _tbGradient = Instance.new("UIGradient", _tbStroke)
 _tbGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0.00, Color3.fromRGB(154, 108, 255)),
-    ColorSequenceKeypoint.new(0.35, Color3.fromRGB(68, 212, 255)),
-    ColorSequenceKeypoint.new(0.70, Color3.fromRGB(255, 126, 196)),
-    ColorSequenceKeypoint.new(1.00, Color3.fromRGB(154, 108, 255)),
+    ColorSequenceKeypoint.new(0.00, Color3.fromRGB(235, 58, 84)),
+    ColorSequenceKeypoint.new(0.35, Color3.fromRGB(255, 206, 118)),
+    ColorSequenceKeypoint.new(0.70, Color3.fromRGB(142, 232, 255)),
+    ColorSequenceKeypoint.new(1.00, Color3.fromRGB(235, 58, 84)),
 })
--- Xoay viền mượt bằng C++ TweenService (thay RenderStepped cũ -> 0% lag Lua)
+-- Xoay viền Noel mượt bằng C++ TweenService (thay RenderStepped cũ -> 0% lag Lua)
 TweenService:Create(_tbGradient, TweenInfo.new(3.4, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), {
     Rotation = 360,
 }):Play()
 
--- Icon Mèo Vector Cute tích hợp trực tiếp (nét 100%, không lỗi ảnh)
+-- Icon Mèo Đội Mũ Ông Già Noel Vector Cute tích hợp trực tiếp (nét 100%, không lỗi ảnh)
 do
     local rig = Instance.new("Frame")
     rig.Name = "YuseiCatRig"
@@ -1490,6 +1585,48 @@ do
     end
     ear(UDim2.fromOffset(2, 0), 19)
     ear(UDim2.new(1, -14, 0, 0), -19)
+
+    -- Mũ Ông Già Noel Vector trên đầu Mèo
+    local sHat = Instance.new("Frame")
+    sHat.AnchorPoint = Vector2.new(0.5, 1)
+    sHat.Position = UDim2.new(0.47, 0, 0, 10)
+    sHat.Size = UDim2.fromOffset(21, 13)
+    sHat.Rotation = -14
+    sHat.BackgroundTransparency = 1
+    sHat.Active = false
+    sHat.ZIndex = 26
+    sHat.Parent = rig
+    local sCap = Instance.new("Frame")
+    sCap.AnchorPoint = Vector2.new(0.5, 1)
+    sCap.Position = UDim2.new(0.5, 0, 1, -2)
+    sCap.Size = UDim2.fromOffset(14, 10)
+    sCap.Rotation = -8
+    sCap.BackgroundColor3 = Color3.fromRGB(232, 42, 68)
+    sCap.BorderSizePixel = 0
+    sCap.Active = false
+    sCap.ZIndex = 26
+    sCap.Parent = sHat
+    Instance.new("UICorner", sCap).CornerRadius = UDim.new(0, 6)
+    local sBrim = Instance.new("Frame")
+    sBrim.AnchorPoint = Vector2.new(0.5, 1)
+    sBrim.Position = UDim2.new(0.5, 0, 1, 0)
+    sBrim.Size = UDim2.fromOffset(19, 4)
+    sBrim.BackgroundColor3 = Color3.fromRGB(255, 252, 255)
+    sBrim.BorderSizePixel = 0
+    sBrim.Active = false
+    sBrim.ZIndex = 27
+    sBrim.Parent = sHat
+    Instance.new("UICorner", sBrim).CornerRadius = UDim.new(1, 0)
+    local sPom = Instance.new("Frame")
+    sPom.AnchorPoint = Vector2.new(0.5, 0.5)
+    sPom.Position = UDim2.new(0.14, 0, 0.28, 0)
+    sPom.Size = UDim2.fromOffset(5, 5)
+    sPom.BackgroundColor3 = Color3.fromRGB(255, 252, 255)
+    sPom.BorderSizePixel = 0
+    sPom.Active = false
+    sPom.ZIndex = 28
+    sPom.Parent = sHat
+    Instance.new("UICorner", sPom).CornerRadius = UDim.new(1, 0)
 
     local head = Instance.new("Frame")
     head.AnchorPoint = Vector2.new(0.5, 1)
@@ -1616,18 +1753,165 @@ local function _ToggleFluentUI()
     if _uiHidden then _HideUI() else _ShowUI() end
 end
 
--- Kéo thả kẹp biên màn hình + phân biệt kéo (>6px) và bấm (không bị mở/ẩn nhầm khi kéo)
+-- Kéo thả kẹp biên + lưu vị trí + chuột phải HOẶC giữ 0.45s (Mobile) mở Quick Menu
+local _qpBackdrop = Instance.new("TextButton")
+_qpBackdrop.Size = UDim2.fromScale(1, 1)
+_qpBackdrop.BackgroundTransparency = 1
+_qpBackdrop.Text = ""
+_qpBackdrop.AutoButtonColor = false
+_qpBackdrop.Visible = false
+_qpBackdrop.ZIndex = 39
+_qpBackdrop.Parent = screenGui
+
+local _qp = Instance.new("Frame")
+_qp.Name = "YuseiFluentQuickMenu"
+_qp.Size = UDim2.fromOffset(176, 0)
+_qp.AutomaticSize = Enum.AutomaticSize.Y
+_qp.BackgroundColor3 = Color3.fromRGB(12, 13, 24)
+_qp.BackgroundTransparency = 0.04
+_qp.BorderSizePixel = 0
+_qp.Visible = false
+_qp.ZIndex = 40
+_qp.Parent = screenGui
+Instance.new("UICorner", _qp).CornerRadius = UDim.new(0, 14)
+local _qpScale = Instance.new("UIScale", _qp)
+local _qpStroke = Instance.new("UIStroke", _qp)
+_qpStroke.Thickness = 1.4
+_qpStroke.Color = Color3.fromRGB(154, 108, 255)
+_qpStroke.Transparency = 0.25
+local _qpPad = Instance.new("UIPadding", _qp)
+_qpPad.PaddingTop, _qpPad.PaddingBottom, _qpPad.PaddingLeft, _qpPad.PaddingRight = UDim.new(0, 7), UDim.new(0, 7), UDim.new(0, 7), UDim.new(0, 7)
+local _qpList = Instance.new("UIListLayout", _qp)
+_qpList.Padding = UDim.new(0, 4)
+_qpList.SortOrder = Enum.SortOrder.LayoutOrder
+
+local _qpOpen = false
+local function _closeQP()
+    if not _qpOpen then return end
+    _qpOpen = false
+    _qpBackdrop.Visible = false
+    _yfTween(_qpScale, TweenInfo.new(0.14), { Scale = 0.88 }, "sc")
+    task.delay(0.15, function()
+        if not _qpOpen and _qp and _qp.Parent then _qp.Visible = false end
+    end)
+end
+_qpBackdrop.MouseButton1Click:Connect(_closeQP)
+
+local function _rebuildQP()
+    for _, ch in ipairs(_qp:GetChildren()) do
+        if ch:IsA("TextButton") then ch:Destroy() end
+    end
+    local _noelPals = {
+        { name = "Noel Crimson", bg = Color3.fromRGB(22, 11, 18), c1 = Color3.fromRGB(235, 58, 84),  c2 = Color3.fromRGB(255, 206, 118), c3 = Color3.fromRGB(142, 232, 255) },
+        { name = "Frost Winter", bg = Color3.fromRGB(11, 18, 30), c1 = Color3.fromRGB(118, 206, 255), c2 = Color3.fromRGB(224, 246, 255), c3 = Color3.fromRGB(186, 174, 255) },
+        { name = "Pine Gold",    bg = Color3.fromRGB(10, 21, 17), c1 = Color3.fromRGB(52, 218, 142),  c2 = Color3.fromRGB(255, 212, 104), c3 = Color3.fromRGB(242, 86, 108) },
+        { name = "Candy Cane",   bg = Color3.fromRGB(25, 12, 20), c1 = Color3.fromRGB(255, 86, 126),  c2 = Color3.fromRGB(255, 230, 238), c3 = Color3.fromRGB(134, 246, 222) },
+        { name = "Aurora",       bg = Color3.fromRGB(16, 17, 34), c1 = Color3.fromRGB(154, 108, 255), c2 = Color3.fromRGB(68, 212, 255),  c3 = Color3.fromRGB(255, 126, 196) },
+    }
+    _YFRT._noelIdx = _YFRT._noelIdx or 1
+    local _curPal = _noelPals[_YFRT._noelIdx]
+    local items = {
+        { lbl = _uiHidden and "Mở Menu Fluent Noel" or "Ẩn Menu Fluent Noel", col = Color3.fromRGB(255, 212, 134), fn = _ToggleFluentUI },
+        { lbl = "❄ Đổi Màu (" .. _curPal.name .. ")", col = Color3.fromRGB(142, 232, 255), fn = function()
+            _YFRT._noelIdx = (_YFRT._noelIdx % #_noelPals) + 1
+            local p = _noelPals[_YFRT._noelIdx]
+            local seq = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, p.c1),
+                ColorSequenceKeypoint.new(0.42, p.c2),
+                ColorSequenceKeypoint.new(0.78, p.c3),
+                ColorSequenceKeypoint.new(1, p.c1),
+            })
+            _tbHalo.BackgroundColor3 = p.c1
+            toggleButton.BackgroundColor3 = p.bg
+            _tbGradient.Color = seq
+            if _YFRT._hudPill then _YFRT._hudPill.BackgroundColor3 = p.bg end
+            if _YFRT._hudGrad then _YFRT._hudGrad.Color = seq end
+            if _YFRT._fluentWinGrad and _YFRT._fluentWinGrad.Parent then _YFRT._fluentWinGrad.Color = seq end
+            _qp.BackgroundColor3 = p.bg
+            if _qp:FindFirstChildOfClass("UIStroke") then _qp:FindFirstChildOfClass("UIStroke").Color = p.c1 end
+        end },
+        { lbl = "■ Dừng Toàn Bộ Farm", col = Color3.fromRGB(255, 114, 142), fn = function() _YFRT.stopAllFarms(false) end },
+        { lbl = "Mini HUD: " .. ((_YFRT.hudGui and _YFRT.hudGui.Enabled) and "BẬT" or "TẮT"), col = Color3.fromRGB(68, 212, 255), fn = function()
+            if _YFRT.hudGui then _YFRT.hudGui.Enabled = not _YFRT.hudGui.Enabled end
+        end },
+        { lbl = "FPS Boost: " .. (_YFRT.fpsBoostOn and "BẬT" or "TẮT"), col = Color3.fromRGB(255, 184, 72), fn = function()
+            if _YFRT.setFpsBoost then _YFRT.setFpsBoost(not _YFRT.fpsBoostOn) end
+        end },
+        { lbl = "3D Render: " .. ((_YFRT.renderOff == true) and "TẮT" or "BẬT"), col = Color3.fromRGB(62, 232, 166), fn = function()
+            _YFRT.renderOff = not (_YFRT.renderOff == true)
+            pcall(function() RunService:Set3dRenderingEnabled(not _YFRT.renderOff) end)
+        end },
+        { lbl = "Rejoin Server", col = Color3.fromRGB(255, 134, 198), fn = function()
+            pcall(function()
+                if game.JobId and game.JobId ~= "" then
+                    _YFRT.TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, player)
+                else
+                    _YFRT.TeleportService:Teleport(game.PlaceId, player)
+                end
+            end)
+        end },
+    }
+    for idx, it in ipairs(items) do
+        local b = Instance.new("TextButton")
+        b.LayoutOrder = idx
+        b.Size = UDim2.new(1, 0, 0, 26)
+        b.BackgroundColor3 = Color3.fromRGB(20, 22, 40)
+        b.AutoButtonColor = false
+        b.Font = Enum.Font.GothamBold
+        b.TextSize = 11
+        b.TextColor3 = it.col
+        b.TextXAlignment = Enum.TextXAlignment.Left
+        b.Text = "  " .. it.lbl
+        b.ZIndex = 41
+        b.Parent = _qp
+        Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+        b.MouseEnter:Connect(function() _yfTween(b, TweenInfo.new(0.12), { BackgroundColor3 = Color3.fromRGB(32, 35, 62) }, "bg") end)
+        b.MouseLeave:Connect(function() _yfTween(b, TweenInfo.new(0.12), { BackgroundColor3 = Color3.fromRGB(20, 22, 40) }, "bg") end)
+        b.MouseButton1Click:Connect(function() _closeQP(); it.fn() end)
+    end
+end
+
+local function _openQP()
+    if _qpOpen then _closeQP(); return end
+    _rebuildQP()
+    local cam = workspace.CurrentCamera
+    local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+    local p = _catHolder.Position
+    local cx, cy = p.X.Scale * vp.X + p.X.Offset, p.Y.Scale * vp.Y + p.Y.Offset
+    local px = (cx + 220 < vp.X) and (cx + 38) or math.max(10, cx - 214)
+    local py = math.clamp(cy - 80, 14, math.max(14, vp.Y - 210))
+    _qp.Position = UDim2.fromOffset(px, py)
+    _qpBackdrop.Visible = true
+    _qp.Visible = true
+    _qpOpen = true
+    _qpScale.Scale = 0.86
+    _yfTween(_qpScale, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }, "sc")
+end
+
+toggleButton.MouseButton2Click:Connect(_openQP)
+
 do
-    local dragging, moved, dragStart, startX, startY = false, false, nil, 0, 0
+    local dragging, moved, longFired, holdToken, dragStart, startX, startY = false, false, false, 0, nil, 0, 0
     toggleButton.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1
         or input.UserInputType == Enum.UserInputType.Touch then
-            dragging, moved, dragStart = true, false, input.Position
+            _closeQP()
+            dragging, moved, longFired, dragStart = true, false, false, input.Position
             local cam = workspace.CurrentCamera
             local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
-            local p = toggleButton.Position
+            local p = _catHolder.Position
             startX = p.X.Scale * vp.X + p.X.Offset
             startY = p.Y.Scale * vp.Y + p.Y.Offset
+            holdToken = holdToken + 1
+            local myTok = holdToken
+            task.delay(0.45, function()
+                if dragging and not moved and holdToken == myTok and _YFRT.alive then
+                    longFired = true
+                    dragging = false
+                    _yfTween(_tbScale, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }, "sc")
+                    _openQP()
+                end
+            end)
         end
     end)
     _YFRT.track(UserInputService.InputChanged:Connect(function(input)
@@ -1639,23 +1923,146 @@ do
                 local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
                 local nx = math.clamp(startX + delta.X, 34, math.max(34, vp.X - 34))
                 local ny = math.clamp(startY + delta.Y, 34, math.max(34, vp.Y - 34))
-                toggleButton.Position = UDim2.fromOffset(nx, ny)
+                _catHolder.Position = UDim2.fromOffset(nx, ny)
             end
         end
     end))
     _YFRT.track(UserInputService.InputEnded:Connect(function(input)
-        if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
-            dragging = false
-            if not moved then
+        if (dragging or longFired) and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+            local wasLong = longFired
+            dragging, longFired = false, false
+            holdToken = holdToken + 1
+            _yfTween(_tbScale, TweenInfo.new(0.24, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out), { Scale = _tbHovered and 1.12 or 1 }, "sc")
+            if wasLong then return end
+            if moved then
+                pcall(function()
+                    if writefile and isfolder and makefolder then
+                        if not isfolder("YuseiHub_Fluent") then makefolder("YuseiHub_Fluent") end
+                        local p = _catHolder.Position
+                        writefile(_catPosFile, HttpService:JSONEncode({ x = math.floor(p.X.Offset + 0.5), y = math.floor(p.Y.Offset + 0.5) }))
+                    end
+                end)
+            else
                 _ToggleFluentUI()
             end
         end
     end))
 end
 
+-- Gắn chủ đề NOEL Velvet Glass + Tuyết Rơi 60fps + Dây Đèn Nháy + Viền Noel lên cửa sổ Fluent chính
+local _fluentWinGrad = nil
+task.spawn(function()
+    for _, waitSec in ipairs({ 0.4, 0.6, 0.9, 1.2 }) do
+        task.wait(waitSec)
+        if not _YFRT.alive then return end
+        local attached = false
+        pcall(function()
+            local roots = { _uiGuiParent }
+            local cg = game:GetService("CoreGui")
+            if cg ~= _uiGuiParent then roots[#roots + 1] = cg end
+            for _, root in ipairs(roots) do
+                for _, sg in ipairs(root:GetChildren()) do
+                    if sg:IsA("ScreenGui") and sg ~= screenGui and sg.Name ~= "YuseiHub_Fluent_HUD" then
+                        for _, d in ipairs(sg:GetDescendants()) do
+                            if d:IsA("TextLabel") and tostring(d.Text):find("YuseiHub", 1, true) then
+                                local cur = d.Parent
+                                for _ = 1, 6 do
+                                    if cur and cur:IsA("Frame") and cur.AbsoluteSize.X >= 450 and cur.AbsoluteSize.Y >= 320 then
+                                        local st = cur:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke", cur)
+                                        st.Thickness = 1.9
+                                        st.Color = Color3.new(1, 1, 1)
+                                        st.Transparency = 0.16
+                                        local gr = st:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient", st)
+                                        gr.Color = ColorSequence.new({
+                                            ColorSequenceKeypoint.new(0, Color3.fromRGB(235, 58, 84)),
+                                            ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 206, 118)),
+                                            ColorSequenceKeypoint.new(0.75, Color3.fromRGB(142, 232, 255)),
+                                            ColorSequenceKeypoint.new(1, Color3.fromRGB(235, 58, 84)),
+                                        })
+                                        _YFRT._fluentWinGrad = gr
+                                        TweenService:Create(gr, TweenInfo.new(6.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
+
+                                        -- Tuyết rơi Parallax C++ 60fps bên trong khung Fluent
+                                        if not cur:FindFirstChild("YuseiNoelSnowLayer") then
+                                            local sl = Instance.new("Frame")
+                                            sl.Name = "YuseiNoelSnowLayer"
+                                            sl.Size = UDim2.fromScale(1, 1)
+                                            sl.BackgroundTransparency = 1
+                                            sl.ClipsDescendants = true
+                                            sl.Active = false
+                                            sl.ZIndex = 1
+                                            sl.Parent = cur
+                                            for i = 1, 12 do
+                                                local tier = i % 3
+                                                local sz = (tier == 0 and 3) or (tier == 1 and 5) or 7
+                                                local sx = ((i * 39 + tier * 17) % 94) / 100 + 0.03
+                                                local dur = (tier == 0 and 11) or (tier == 1 and 7.8) or 5.8
+                                                local fl = Instance.new("Frame")
+                                                fl.AnchorPoint = Vector2.new(0.5, 0.5)
+                                                fl.Position = UDim2.new(sx, 0, -0.08 - ((i % 4) * 0.05), 0)
+                                                fl.Size = UDim2.fromOffset(sz, sz)
+                                                fl.BackgroundColor3 = (i % 3 == 0) and Color3.fromRGB(204, 240, 255) or Color3.fromRGB(255, 252, 255)
+                                                fl.BackgroundTransparency = (tier == 0 and 0.58) or (tier == 1 and 0.38) or 0.74
+                                                fl.BorderSizePixel = 0
+                                                fl.Active = false
+                                                fl.ZIndex = 1
+                                                fl.Parent = sl
+                                                Instance.new("UICorner", fl).CornerRadius = UDim.new(1, 0)
+                                                TweenService:Create(fl, TweenInfo.new(dur, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, false, (i * 0.44) % 4.5), {
+                                                    Position = UDim2.new(math.clamp(sx + 0.05, 0.02, 0.98), 0, 1.12, 0),
+                                                }):Play()
+                                            end
+                                        end
+
+                                        -- Dây đèn nháy Giáng Sinh trên đỉnh khung Fluent
+                                        if not cur:FindFirstChild("YuseiNoelGarland") then
+                                            local gBar = Instance.new("Frame")
+                                            gBar.Name = "YuseiNoelGarland"
+                                            gBar.Size = UDim2.new(1, 0, 0, 12)
+                                            gBar.BackgroundTransparency = 1
+                                            gBar.Active = false
+                                            gBar.ZIndex = 20
+                                            gBar.Parent = cur
+                                            local bCols = { Color3.fromRGB(255, 76, 98), Color3.fromRGB(255, 212, 104), Color3.fromRGB(72, 236, 156), Color3.fromRGB(134, 228, 255) }
+                                            for i = 1, 11 do
+                                                local f = i / 12
+                                                local col = bCols[((i - 1) % #bCols) + 1]
+                                                local b = Instance.new("Frame")
+                                                b.AnchorPoint = Vector2.new(0.5, 0.5)
+                                                b.Position = UDim2.new(f, 0, 0, 4 + math.floor(math.sin(f * math.pi) * 3 + 0.5))
+                                                b.Size = UDim2.fromOffset(5, 5)
+                                                b.BackgroundColor3 = col
+                                                b.BackgroundTransparency = 0.1
+                                                b.BorderSizePixel = 0
+                                                b.Active = false
+                                                b.ZIndex = 21
+                                                b.Parent = gBar
+                                                Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+                                                TweenService:Create(b, TweenInfo.new(1.2 + (i % 3) * 0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, (i % 4) * 0.25), {
+                                                    BackgroundTransparency = 0.65,
+                                                }):Play()
+                                            end
+                                        end
+                                        attached = true
+                                        return
+                                    end
+                                    cur = cur and cur.Parent
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end)
+        if attached then return end
+    end
+end)
+
 _YFRT.track(UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if gameProcessed then return end
-    if input.KeyCode == Enum.KeyCode.RightControl then
+    if input.KeyCode == Enum.KeyCode.Escape and _qpOpen then
+        _closeQP()
+    elseif input.KeyCode == Enum.KeyCode.RightControl then
         _uiHidden = not _uiHidden
     elseif input.KeyCode == Enum.KeyCode.End then
         _ToggleFluentUI()
@@ -1675,39 +2082,112 @@ _YFRT.hudGui = _hudGui
 
 local _hudPill = Instance.new("Frame")
 _hudPill.AnchorPoint = Vector2.new(0.5, 0)
-_hudPill.Position = UDim2.new(0.5, 0, 0, 10)
+_hudPill.Position = UDim2.new(0.5, 0, 0, 52)
 _hudPill.AutomaticSize = Enum.AutomaticSize.X
 _hudPill.Size = UDim2.fromOffset(0, 30)
-_hudPill.BackgroundColor3 = Color3.fromRGB(12, 13, 24)
-_hudPill.BackgroundTransparency = 0.08
+_hudPill.BackgroundColor3 = Color3.fromRGB(20, 11, 17)
+_hudPill.BackgroundTransparency = 0.06
 _hudPill.BorderSizePixel = 0
+_hudPill.Active = true
 _hudPill.Parent = _hudGui
+_YFRT._hudPill = _hudPill
 Instance.new("UICorner", _hudPill).CornerRadius = UDim.new(1, 0)
+-- Cho phép kéo thả Mini HUD + chạm nhẹ để ẩn/hiện menu + tự kẹp khi xoay màn hình
+do
+    local dragging, moved, dragStart, sx, sy = false, false, nil, 0, 0
+    _hudPill.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging, moved, dragStart = true, false, input.Position
+            local cam = workspace.CurrentCamera
+            local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+            local p = _hudPill.Position
+            sx, sy = p.X.Scale * vp.X + p.X.Offset, p.Y.Scale * vp.Y + p.Y.Offset
+        end
+    end)
+    _YFRT.track(UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local d = input.Position - dragStart
+            if d.Magnitude > 6 then
+                moved = true
+                local cam = workspace.CurrentCamera
+                local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+                _hudPill.Position = UDim2.fromOffset(math.clamp(sx + d.X, 110, math.max(110, vp.X - 110)), math.clamp(sy + d.Y, 10, math.max(10, vp.Y - 40)))
+            end
+        end
+    end))
+    _YFRT.track(UserInputService.InputEnded:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+            dragging = false
+            if not moved then _ToggleFluentUI() end
+        end
+    end))
+    local cam = workspace.CurrentCamera
+    if cam then
+        _YFRT.track(cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+            if not _YFRT.alive then return end
+            local vp = cam.ViewportSize
+            if _catHolder and _catHolder.Parent then
+                local cp = _catHolder.Position
+                local cx, cy = cp.X.Scale * vp.X + cp.X.Offset, cp.Y.Scale * vp.Y + cp.Y.Offset
+                _catHolder.Position = UDim2.fromOffset(math.clamp(cx, 34, math.max(34, vp.X - 34)), math.clamp(cy, 34, math.max(34, vp.Y - 34)))
+            end
+            if _hudPill and _hudPill.Parent then
+                local hp = _hudPill.Position
+                local hx, hy = hp.X.Scale * vp.X + hp.X.Offset, hp.Y.Scale * vp.Y + hp.Y.Offset
+                _hudPill.Position = UDim2.fromOffset(math.clamp(hx, 110, math.max(110, vp.X - 110)), math.clamp(hy, 10, math.max(10, vp.Y - 40)))
+            end
+        end))
+    end
+end
 local _hudPad = Instance.new("UIPadding", _hudPill)
 _hudPad.PaddingLeft = UDim.new(0, 12)
 _hudPad.PaddingRight = UDim.new(0, 12)
 
 local _hudStroke = Instance.new("UIStroke", _hudPill)
-_hudStroke.Thickness = 1.4
+_hudStroke.Thickness = 1.5
 _hudStroke.Color = Color3.fromRGB(255, 255, 255)
-_hudStroke.Transparency = 0.2
+_hudStroke.Transparency = 0.16
 local _hudGrad = Instance.new("UIGradient", _hudStroke)
 _hudGrad.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(154, 108, 255)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(68, 212, 255)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 126, 196)),
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(235, 58, 84)),
+    ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 206, 118)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(142, 232, 255)),
 })
+_YFRT._hudGrad = _hudGrad
+TweenService:Create(_hudGrad, TweenInfo.new(5.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
+
+local _hudRow = Instance.new("UIListLayout", _hudPill)
+_hudRow.FillDirection = Enum.FillDirection.Horizontal
+_hudRow.VerticalAlignment = Enum.VerticalAlignment.Center
+_hudRow.Padding = UDim.new(0, 8)
+_hudRow.SortOrder = Enum.SortOrder.LayoutOrder
 
 local _hudLabel = Instance.new("TextLabel")
+_hudLabel.LayoutOrder = 1
 _hudLabel.AutomaticSize = Enum.AutomaticSize.X
 _hudLabel.Size = UDim2.fromOffset(0, 30)
 _hudLabel.BackgroundTransparency = 1
 _hudLabel.Font = Enum.Font.GothamBold
 _hudLabel.TextSize = 11.5
 _hudLabel.RichText = true
-_hudLabel.TextColor3 = Color3.fromRGB(236, 240, 255)
-_hudLabel.Text = '<font color="#C4A6FF">YuseiHub</font> • Sẵn sàng'
+_hudLabel.TextColor3 = Color3.fromRGB(255, 246, 244)
+_hudLabel.Text = '<font color="#FFCC80">❄ YuseiHub Noel</font> • Sẵn sàng'
 _hudLabel.Parent = _hudPill
+
+-- Nút dừng nhanh 1 chạm ngay trên Mini HUD (chỉ hiện khi đang chạy Farm)
+local _hudStopBtn = Instance.new("TextButton")
+_hudStopBtn.LayoutOrder = 2
+_hudStopBtn.Size = UDim2.fromOffset(48, 20)
+_hudStopBtn.BackgroundColor3 = Color3.fromRGB(218, 46, 74)
+_hudStopBtn.AutoButtonColor = false
+_hudStopBtn.Font = Enum.Font.GothamBold
+_hudStopBtn.TextSize = 10
+_hudStopBtn.TextColor3 = Color3.new(1, 1, 1)
+_hudStopBtn.Text = "■ DỪNG"
+_hudStopBtn.Visible = false
+_hudStopBtn.Parent = _hudPill
+Instance.new("UICorner", _hudStopBtn).CornerRadius = UDim.new(1, 0)
+_hudStopBtn.MouseButton1Click:Connect(function() _YFRT.stopAllFarms(false) end)
 
 do
     local frames, acc, lastHud = 0, 0, ""
@@ -1732,10 +2212,12 @@ do
             elseif getgenv().FarmDungeon then modeTxt = "Dungeon"; isBusy = true
             elseif getgenv().FarmEliteHunt then modeTxt = "Elite Hunt"; isBusy = true
             elseif getgenv().AutoRaid then modeTxt = "Auto Raid"; isBusy = true end
-            _tbStatusDot.BackgroundColor3 = isBusy and Color3.fromRGB(154, 108, 255) or Color3.fromRGB(62, 232, 166)
+            _tbStatusDot.BackgroundColor3 = isBusy and Color3.fromRGB(255, 204, 118) or Color3.fromRGB(62, 232, 166)
+            _hudStopBtn.Visible = isBusy
+            local fpsHex = (fps >= 50 and "#3EE8A6") or (fps >= 30 and "#FFB848") or "#FF627E"
             local nextTxt = string.format(
-                '<font color="#C4A6FF">YuseiHub</font>  <font color="#5B6488">|</font>  <font color="#44D4FF">%dfps</font>  <font color="#5B6488">|</font>  %sms  <font color="#5B6488">|</font>  <font color="%s">%s</font>',
-                fps, ping, isBusy and "#3EE8A6" or "#9AA4C6", modeTxt
+                '<font color="#FFCC80">❄ YuseiHub Noel</font>  <font color="#7E5664">|</font>  <font color="%s">%dfps</font>  <font color="#7E5664">|</font>  %sms  <font color="#7E5664">|</font>  <font color="%s">%s</font>',
+                fpsHex, fps, ping, isBusy and "#8EE8FF" or "#CFAAB6", modeTxt
             )
             if nextTxt ~= lastHud then
                 lastHud = nextTxt
@@ -2408,23 +2890,23 @@ local function StartAttackLoop()
         _attackHBConn = nil
     end
 
-    _attackHBConn = RunService.Heartbeat:Connect(function()
+    local lastAtkTick = 0
+    _attackHBConn = _YFRT.regFarm("attack", RunService.Heartbeat:Connect(function()
+        if not _YFRT.alive then return end
+        local now = os.clock()
+        if now - lastAtkTick < 0.055 then return end
+
         if getgenv().AutoClick then
-            -- Auto Click: attack nền cả mob + player, không cần farm.
+            lastAtkTick = now
             pcall(AttackFunction, ATTACK_HIT_RADIUS, true)
             return
         end
 
-        -- Auto Click TẮT:
-        -- chỉ attack MOB đang được farm, tuyệt đối không quét/đánh Player.
         if not IsAnyFarmModeActive() then return end
 
         local farmTarget = getgenv().CurrentTargetMob
         if not farmTarget or not farmTarget.Parent then return end
 
-        -- Chỉ chấp nhận target nằm trong Workspace.Enemies.
-        -- Như vậy kể cả CurrentTargetMob bị gán nhầm sang Character của player
-        -- thì Auto Click tắt vẫn không thể attack player.
         local enemiesFolder = Workspace:FindFirstChild("Enemies")
         if not enemiesFolder or not farmTarget:IsDescendantOf(enemiesFolder) then return end
 
@@ -2437,10 +2919,10 @@ local function StartAttackLoop()
 
         local dist = (hrp.Position - charRoot.Position).Magnitude
         if dist <= ATTACK_FARM_TRIGGER_RANGE then
-            -- false = chỉ mob, không bao giờ quét Workspace.Characters.
+            lastAtkTick = now
             pcall(AttackFunction, ATTACK_HIT_RADIUS, false)
         end
-    end)
+    end))
 end
 
 StartAttackLoop()
@@ -2467,7 +2949,7 @@ Tabs.Settings:CreateSlider("BringMobCount", {
 
 Tabs.Settings:CreateToggle("SmoothFarmMode", {
     Title = "Smooth Farm Mode",
-    Description = "Giảm tốc độ tính toán để cải thiện FPS (redz SmoothMode)",
+    Description = "Giảm tốc độ tính toán để cải thiện FPS & mượt hơn",
     Default = false,
     Callback = function(v)
         getgenv().SmoothMode = v
@@ -2842,16 +3324,35 @@ local function getRoot()
     return char and char:FindFirstChild("HumanoidRootPart")
 end
 
---// ================= NOCLIP (TỐI ƯU KHÔNG GHI TRÙNG) =================
-_YFRT.track(RunService.Stepped:Connect(function()
-    if (getgenv().Noclip or shouldTween) and player.Character then
-        for _, v in ipairs(player.Character:GetDescendants()) do
-            if v:IsA("BasePart") and v.CanCollide then
-                v.CanCollide = false
+--// ================= NOCLIP (ZERO-ALLOCATION CACHED PARTS -> 0% GC LAG) =================
+do
+    local cachedChar, cachedParts, partConn = nil, {}, nil
+    local function bindCharParts(char)
+        if partConn then pcall(function() partConn:Disconnect() end); partConn = nil end
+        cachedChar = char
+        cachedParts = {}
+        if not char then return end
+        for _, v in ipairs(char:GetDescendants()) do
+            if v:IsA("BasePart") then cachedParts[#cachedParts + 1] = v end
+        end
+        partConn = _YFRT.track(char.DescendantAdded:Connect(function(v)
+            if v:IsA("BasePart") then cachedParts[#cachedParts + 1] = v end
+        end))
+    end
+    _YFRT.track(RunService.Stepped:Connect(function()
+        if not _YFRT.alive then return end
+        if not (getgenv().Noclip or shouldTween) then return end
+        local char = player.Character
+        if not char then return end
+        if char ~= cachedChar then bindCharParts(char) end
+        for i = 1, #cachedParts do
+            local p = cachedParts[i]
+            if p and p.Parent and p.CanCollide then
+                p.CanCollide = false
             end
         end
-    end
-end))
+    end))
+end
 
 --// ================= NO STUN (TỐI ƯU NHỊP - KHÔNG SPAM 60 FPS) =================
 task.spawn(function()
@@ -3670,7 +4171,13 @@ local function StartGlobalBringMob()
         _bringHeartbeatConn = nil
     end
 
-    _bringHeartbeatConn = RunService.Heartbeat:Connect(function()
+    local lastBringTick = 0
+    _bringHeartbeatConn = _YFRT.regFarm("bring", RunService.Heartbeat:Connect(function()
+        if not _YFRT.alive then return end
+        local now = os.clock()
+        if now - lastBringTick < 0.038 then return end
+        lastBringTick = now
+
         if not getgenv().BringMob then
             getgenv().CurrentFarmTarget = nil
             getgenv()._BringLookPos = nil
@@ -3701,7 +4208,7 @@ local function StartGlobalBringMob()
                 getgenv()._BringLookPos = nil
             end
         end
-    end)
+    end))
 end
 
 StartGlobalBringMob()
@@ -3714,7 +4221,9 @@ StartGlobalBringMob()
 
 -- Vòng lặp tự động tạo/xoá BodyVelocity khi IsFarming thay đổi
 task.spawn(function()
-    while task.wait(0.2) do
+    while _YFRT.alive do
+        task.wait(0.25)
+        if not _YFRT.alive then break end
         pcall(function()
             local char = player.Character; if not char then return end
             local hrp = char:FindFirstChild("HumanoidRootPart"); if not hrp then return end
@@ -4723,7 +5232,7 @@ function startLevelFarm()
     local _spawnRefreshAt = 0    -- tick() lần quét lại EnemySpawns gần nhất (check liên tục)
     local _questArrivedAt = 0    -- tick() khi đến gần PosQ (để delay 2s trước khi nhận quest)
 
-    levelFarmConn = RunService.Heartbeat:Connect(function(dt)
+    levelFarmConn = _YFRT.hb("level", function(dt)
         if not getgenv().FarmLevel then return end
         
         pcall(function()
@@ -4987,7 +5496,7 @@ local _selectMobPatrolKey = nil -- tên mob hiện tại, dùng để phát hi�
 function startSelectMobFarm()
     if selectMobFarmConn then selectMobFarmConn:Disconnect() end
 
-    selectMobFarmConn = RunService.Heartbeat:Connect(function(dt)
+    selectMobFarmConn = _YFRT.hb("selectMob", function(dt)
         if not getgenv().FarmSelectMob then return end
         local mobName = getgenv().SelectMobName
         if not mobName then return end
@@ -5043,7 +5552,7 @@ function startBoneFarm()
     if not World3 then return end
 
     local lastUpdate = tick()
-    boneFarmConn = RunService.Heartbeat:Connect(function(dt)
+    boneFarmConn = _YFRT.hb("bone", function(dt)
         if not getgenv().FarmBone then return end
         local root = getRoot()
         if not root then return end
@@ -5113,7 +5622,7 @@ function startKataFarm()
     local mirrorTweenDone = false  -- Flag: đã tween đến mirror, đang delay chờ Cake Prince spawn
     local mirrorTweenTime = 0      -- Thời điểm bắt đầu delay
 
-    kataFarmConn = RunService.Heartbeat:Connect(function(dt)
+    kataFarmConn = _YFRT.hb("kata", function(dt)
         if not getgenv().FarmKata then return end
         local root = getRoot()
         if not root then return end
@@ -5227,7 +5736,7 @@ function startAuraFarm()
     if auraFarmConn then auraFarmConn:Disconnect() end
     local lastUpdate = tick()
     
-    auraFarmConn = RunService.Heartbeat:Connect(function(dt)
+    auraFarmConn = _YFRT.hb("aura", function(dt)
         if not getgenv().FarmAura then return end
         local root = getRoot()
         if not root then return end
@@ -5274,7 +5783,7 @@ function startPhaBinhFarm()
     if phaBinhFarmConn then phaBinhFarmConn:Disconnect() end
     if not World3 then return end
     
-    phaBinhFarmConn = RunService.Heartbeat:Connect(function()
+    phaBinhFarmConn = _YFRT.hb("phaBinh", function()
         if not getgenv().FarmPhaBinh then return end
         
         pcall(function()
@@ -5463,7 +5972,7 @@ function startDungeonFarm()
         return
     end
     
-    dungeonFarmConn = RunService.Heartbeat:Connect(function(dt)
+    dungeonFarmConn = _YFRT.hb("dungeon", function(dt)
         if not getgenv().FarmDungeon then return end
         
         pcall(function()
@@ -5569,8 +6078,10 @@ end
 local _matPatroller = nil
 local _matPatrolKey  = nil -- SelectMaterial hiện tại, dùng để phát hiện đổi loại nguyên liệu
 
-spawn(function()
-    while task.wait() do
+task.spawn(function()
+    while _YFRT.alive do
+        task.wait(getgenv().AutoMaterial and 0.03 or 0.25)
+        if not _YFRT.alive then break end
         if getgenv().AutoMaterial and getgenv().SelectMaterial then
             pcall(function()
                 MaterialMon()
@@ -5792,6 +6303,7 @@ local Lighting = _YFRT.Lighting
 local TeleportService = _YFRT.TeleportService
 
 local function _yfSetFpsBoost(on)
+    _YFRT.fpsBoostOn = on == true
     pcall(function()
         local terrain = Workspace:FindFirstChildOfClass("Terrain")
         if on then
@@ -5864,6 +6376,16 @@ local function _yfSetAntiAfk(on)
     end
 end
 _yfSetAntiAfk(true)
+
+_YFRT.setFpsBoost = _yfSetFpsBoost
+
+Tabs.Settings:CreateButton({
+    Title = "■ Dừng Toàn Bộ Farm (Panic Stop)",
+    Description = "Tắt ngay lập tức mọi chế độ farm, Bring Mob, Fly & khôi phục nhân vật",
+    Callback = function()
+        _YFRT.stopAllFarms(false)
+    end
+})
 
 Tabs.Settings:CreateToggle("YuseiMiniHud", {
     Title = "Show Aurora Mini HUD (FPS / Ping / Status)",
@@ -6199,7 +6721,7 @@ local function startEliteHunt()
     if eliteHuntConn then eliteHuntConn:Disconnect() end
     getgenv().EliteActive = true
 
-    eliteHuntConn = RunService.Heartbeat:Connect(function(dt)
+    eliteHuntConn = _YFRT.hb("eliteHunt", function(dt)
         if not getgenv().FarmEliteHunt then return end
         pcall(function()
             local root = getRoot()
@@ -6299,7 +6821,7 @@ end
 local function startEliteWatcher()
     if eliteWatchConn then eliteWatchConn:Disconnect() end
 
-    eliteWatchConn = RunService.Heartbeat:Connect(function()
+    eliteWatchConn = _YFRT.hb("eliteWatch", function()
         if not getgenv().FarmEliteHunt then return end
         if getgenv().EliteActive then return end  -- Đang farm rồi, không cần check
 
@@ -6391,60 +6913,11 @@ local EliteProgressStatus = Tabs.Status:CreateParagraph("EliteProgressStatus", {
     Content = "Loading..."
 })
 
-if World3 then
-    local eliteFoundAt = nil
-    local ELITE_WINDOW = 600 -- giây, chỉnh nếu cooldown thật khác
-
-    spawn(function()
-        while task.wait(1) do
-            pcall(function()
-                local mob = GetNearestEliteEnemy()
-                local repPart = GetEliteReplicatedPart()
-
-                if mob or repPart then
-                    eliteFoundAt = nil
-                    local mobName = mob and mob.Name or (repPart and repPart.Name) or "?"
-                    EliteProgressStatus:SetContent("Elite Hunter: " .. mobName .. " 🟢")
-                else
-                    if not eliteFoundAt then eliteFoundAt = tick() end
-                    local remain = ELITE_WINDOW - (tick() - eliteFoundAt)
-                    local timerText = remain > 0
-                        and string.format("%02d:%02d", math.floor(remain / 60), math.floor(remain % 60))
-                        or "00:00"
-                    EliteProgressStatus:SetContent("Elite Hunter: " .. timerText .. " 🔴")
-                end
-            end)
-        end
-    end)
-else
-    EliteProgressStatus:SetContent("Elite Hunter: chỉ hiện ở Sea 3")
-end
-
 -- Legendary Sword Dealer (chỉ hiện ở Sea 2)
--- Lưu ý: tên/đường dẫn NPC lấy theo cấu trúc phổ biến của map Blox Fruits
--- (workspace.NPCs). Nếu game đổi cấu trúc, chỉnh lại path bên dưới.
 local SwordDealerStatus = Tabs.Status:CreateParagraph("SwordDealerStatus", {
     Title = "Legendary Sword Dealer",
-    Content = "Loading..."
+    Content = World2 and "Loading..." or "Sword Dealer: chỉ hiện ở Sea 2"
 })
-
-if World2 then
-    spawn(function()
-        while task.wait(1) do
-            pcall(function()
-                local npcFolder = workspace:FindFirstChild("NPCs")
-                local dealer = npcFolder and npcFolder:FindFirstChild("Legendary Sword Dealer")
-                if dealer then
-                    SwordDealerStatus:SetContent("Sword Dealer: Đang xuất hiện 🟢")
-                else
-                    SwordDealerStatus:SetContent("Sword Dealer: 🔴")
-                end
-            end)
-        end
-    end)
-else
-    SwordDealerStatus:SetContent("Sword Dealer: chỉ hiện ở Sea 2")
-end
 
 -- Barista Cousin (merchant bán fruit hiếm, xuất hiện ngẫu nhiên)
 local BaristaCousinStatus = Tabs.Status:CreateParagraph("BaristaCousinStatus", {
@@ -6452,51 +6925,11 @@ local BaristaCousinStatus = Tabs.Status:CreateParagraph("BaristaCousinStatus", {
     Content = "Loading..."
 })
 
-spawn(function()
-    while task.wait(1) do
-        pcall(function()
-            local npcFolder = workspace:FindFirstChild("NPCs")
-            local barista = npcFolder and npcFolder:FindFirstChild("Barista Cousin")
-            if barista then
-                local rarity = barista:GetAttribute("Rarity") or barista:GetAttribute("Legendary")
-                local rarityText = rarity and "LEGENDARY" or "Rare"
-                BaristaCousinStatus:SetContent("Barista Cousin: [ " .. rarityText .. " ] 🟢")
-            else
-                BaristaCousinStatus:SetContent("Barista Cousin: 🔴")
-            end
-        end)
-    end
-end)
-
 -- Berries đang rơi trên map
--- Lưu ý: đường dẫn workspace.Berries là giả định theo cấu trúc phổ biến,
--- Nam kiểm tra lại tên folder thật trong game nếu mục này không hiện đúng.
 local BerriesStatus = Tabs.Status:CreateParagraph("BerriesStatus", {
     Title = "Berries",
     Content = "Loading..."
 })
-
-spawn(function()
-    while task.wait(1) do
-        pcall(function()
-            local folder = workspace:FindFirstChild("Berries")
-            local dropped = {}
-            if folder then
-                for _, item in pairs(folder:GetChildren()) do
-                    local amount = item:GetAttribute("Amount") or item:GetAttribute("Value")
-                    if amount then
-                        table.insert(dropped, tostring(amount))
-                    end
-                end
-            end
-            if #dropped == 0 then
-                BerriesStatus:SetContent("Berries: 🔴")
-            else
-                BerriesStatus:SetContent("Berries: #" .. #dropped .. " [ " .. table.concat(dropped, ", ") .. " ] 🟢")
-            end
-        end)
-    end
-end)
 
 -- Số người chơi trong server
 local PlayersStatus = Tabs.Status:CreateParagraph("PlayersStatus", {
@@ -6504,13 +6937,74 @@ local PlayersStatus = Tabs.Status:CreateParagraph("PlayersStatus", {
     Content = "Loading..."
 })
 
-spawn(function()
-    while task.wait(2) do
-        pcall(function()
-            PlayersStatus:SetContent(#Players:GetPlayers() .. "/12")
-        end)
+-- Gom 5 vòng lặp Status thành 1 vòng duy nhất có dirty-check + dọn sạch theo _YFRT.alive (giảm tải CPU & GC)
+do
+    local eliteFoundAt = nil
+    local ELITE_WINDOW = 600
+    local lastTexts = {}
+    local function setIfChanged(key, para, txt)
+        if lastTexts[key] ~= txt then
+            lastTexts[key] = txt
+            para:SetContent(txt)
+        end
     end
-end)
+    if not World3 then
+        setIfChanged("elite", EliteProgressStatus, "Elite Hunter: chỉ hiện ở Sea 3")
+    end
+    task.spawn(function()
+        while _YFRT.alive do
+            pcall(function()
+                if World3 then
+                    local mob = GetNearestEliteEnemy()
+                    local repPart = GetEliteReplicatedPart()
+                    if mob or repPart then
+                        eliteFoundAt = nil
+                        local mobName = mob and mob.Name or (repPart and repPart.Name) or "?"
+                        setIfChanged("elite", EliteProgressStatus, "Elite Hunter: " .. mobName .. " 🟢")
+                    else
+                        if not eliteFoundAt then eliteFoundAt = tick() end
+                        local remain = ELITE_WINDOW - (tick() - eliteFoundAt)
+                        local timerText = remain > 0
+                            and string.format("%02d:%02d", math.floor(remain / 60), math.floor(remain % 60))
+                            or "00:00"
+                        setIfChanged("elite", EliteProgressStatus, "Elite Hunter: " .. timerText .. " 🔴")
+                    end
+                end
+
+                local npcFolder = workspace:FindFirstChild("NPCs")
+                if World2 then
+                    local dealer = npcFolder and npcFolder:FindFirstChild("Legendary Sword Dealer")
+                    setIfChanged("sword", SwordDealerStatus, dealer and "Sword Dealer: Đang xuất hiện 🟢" or "Sword Dealer: 🔴")
+                end
+
+                local barista = npcFolder and npcFolder:FindFirstChild("Barista Cousin")
+                if barista then
+                    local rarity = barista:GetAttribute("Rarity") or barista:GetAttribute("Legendary")
+                    setIfChanged("barista", BaristaCousinStatus, "Barista Cousin: [ " .. (rarity and "LEGENDARY" or "Rare") .. " ] 🟢")
+                else
+                    setIfChanged("barista", BaristaCousinStatus, "Barista Cousin: 🔴")
+                end
+
+                local folder = workspace:FindFirstChild("Berries")
+                local dropped = {}
+                if folder then
+                    for _, item in ipairs(folder:GetChildren()) do
+                        local amount = item:GetAttribute("Amount") or item:GetAttribute("Value")
+                        if amount then table.insert(dropped, tostring(amount)) end
+                    end
+                end
+                if #dropped == 0 then
+                    setIfChanged("berries", BerriesStatus, "Berries: 🔴")
+                else
+                    setIfChanged("berries", BerriesStatus, "Berries: #" .. #dropped .. " [ " .. table.concat(dropped, ", ") .. " ] 🟢")
+                end
+
+                setIfChanged("players", PlayersStatus, #Players:GetPlayers() .. "/12")
+            end)
+            task.wait(1.8)
+        end
+    end)
+end
 
 -- Private Server
 local PrivateServerStatus = Tabs.Status:CreateParagraph("PrivateServerStatus", {
@@ -6561,8 +7055,10 @@ AutoSea2Toggle:OnChanged(function(v)
     end
 end)
 
-spawn(function()
-    while task.wait(Sec) do
+task.spawn(function()
+    while _YFRT.alive do
+        task.wait(getgenv().TravelDres and Sec or 0.4)
+        if not _YFRT.alive then break end
         pcall(function()
             if not getgenv().TravelDres then return end
             if player.Data.Level.Value < 700 then return end
@@ -6646,8 +7142,10 @@ AutoSea3Toggle:OnChanged(function(v)
     end
 end)
 
-spawn(function()
-    while task.wait(Sec) do
+task.spawn(function()
+    while _YFRT.alive do
+        task.wait(getgenv().AutoZou and Sec or 0.4)
+        if not _YFRT.alive then break end
         pcall(function()
             if not getgenv().AutoZou then return end
             local level = player.Data.Level.Value
@@ -7229,7 +7727,7 @@ end
 local function startFruitPick(targetHandle)
     if fruitPickConn then fruitPickConn:Disconnect() end
 
-    fruitPickConn = RunService.Heartbeat:Connect(function()
+    fruitPickConn = _YFRT.hb("fruitPick", function()
         if not _G.TwFruits then return end
 
         -- Fruit đã biến mất → kết thúc phiên nhặt
@@ -7263,7 +7761,7 @@ end
 local function startFruitWatcher()
     if fruitWatchConn then fruitWatchConn:Disconnect() end
 
-    fruitWatchConn = RunService.Heartbeat:Connect(function()
+    fruitWatchConn = _YFRT.hb("fruitWatch", function()
         if not _G.TwFruits then return end
         if getgenv().FruitPickActive then return end  -- Đang nhặt rồi, không check lại
 
@@ -7567,7 +8065,7 @@ local function startRaidFarmLoop(isActiveFn, isMultiRaid)
     -- Chỉ áp dụng safety HP / đảo 5 cho MULTI JOIN.
     local multiRaidSafeCF = nil
 
-    raidFarmConn = RunService.Heartbeat:Connect(function()
+    raidFarmConn = _YFRT.hb("raid", function()
         if not isActiveFn() then return end
         if not IsInRaid() then
             stopRaidFarmLoop()

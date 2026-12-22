@@ -265,7 +265,7 @@ task.spawn(function()
 	local ok, name = pcall(function()
 		return identifyexecutor and identifyexecutor() or "unknown"
 	end)
-	print("[BananaFix] executor:", ok and name or "unknown", "| thieu ham:", #miss > 0 and table.concat(miss, ", ") or "khong")
+	print("[YuseiHub] executor:", ok and name or "unknown", "| thieu ham:", #miss > 0 and table.concat(miss, ", ") or "khong")
 end)
 local function uiStub()
 	return setmetatable({}, {
@@ -1310,7 +1310,7 @@ local A = (function()
 	function API.CreateMain(_)
 		local Window = Library:CreateWindow({
 			Title = "YuseiHub",
-			SubTitle = "Blox Fruits • Halloween Pro by Yusei",
+			SubTitle = "Blox Fruits • Halloween Ultimate by Yusei",
 			Size = UDim2.fromOffset(560, 425),
 			TabWidth = 180,
 			MinimizeKey = Enum.KeyCode.LeftControl,
@@ -1361,6 +1361,48 @@ local A = (function()
 						ei.Parent = e
 						Instance.new("UICorner", ei).CornerRadius = UDim.new(0, math.max(1, math.floor(2 * sc)))
 					end
+					-- Mũ Ông Già Noel Vector đội lệch cute trên đầu Mèo
+					local sHat = Instance.new("Frame")
+					sHat.AnchorPoint = Vector2.new(0.5, 1)
+					sHat.Position = UDim2.new(0.47, 0, 0, math.floor(10 * sc))
+					sHat.Size = UDim2.fromOffset(math.floor(21 * sc), math.floor(13 * sc))
+					sHat.Rotation = -14
+					sHat.BackgroundTransparency = 1
+					sHat.Active = false
+					sHat.ZIndex = bz + 4
+					sHat.Parent = rig
+					local sCap = Instance.new("Frame")
+					sCap.AnchorPoint = Vector2.new(0.5, 1)
+					sCap.Position = UDim2.new(0.5, 0, 1, -math.max(2, math.floor(2 * sc)))
+					sCap.Size = UDim2.fromOffset(math.floor(14 * sc), math.floor(10 * sc))
+					sCap.Rotation = -8
+					sCap.BackgroundColor3 = Color3.fromRGB(232, 42, 68)
+					sCap.BorderSizePixel = 0
+					sCap.Active = false
+					sCap.ZIndex = bz + 4
+					sCap.Parent = sHat
+					Instance.new("UICorner", sCap).CornerRadius = UDim.new(0, math.max(3, math.floor(6 * sc)))
+					local sBrim = Instance.new("Frame")
+					sBrim.AnchorPoint = Vector2.new(0.5, 1)
+					sBrim.Position = UDim2.new(0.5, 0, 1, 0)
+					sBrim.Size = UDim2.fromOffset(math.floor(19 * sc), math.max(3, math.floor(4 * sc)))
+					sBrim.BackgroundColor3 = Color3.fromRGB(255, 252, 255)
+					sBrim.BorderSizePixel = 0
+					sBrim.Active = false
+					sBrim.ZIndex = bz + 5
+					sBrim.Parent = sHat
+					Instance.new("UICorner", sBrim).CornerRadius = UDim.new(1, 0)
+					local sPom = Instance.new("Frame")
+					sPom.AnchorPoint = Vector2.new(0.5, 0.5)
+					sPom.Position = UDim2.new(0.14, 0, 0.28, 0)
+					sPom.Size = UDim2.fromOffset(math.max(4, math.floor(5 * sc)), math.max(4, math.floor(5 * sc)))
+					sPom.BackgroundColor3 = Color3.fromRGB(255, 252, 255)
+					sPom.BorderSizePixel = 0
+					sPom.Active = false
+					sPom.ZIndex = bz + 6
+					sPom.Parent = sHat
+					Instance.new("UICorner", sPom).CornerRadius = UDim.new(1, 0)
+
 					local head = Instance.new("Frame")
 					head.AnchorPoint = Vector2.new(0.5, 1)
 					head.Position = UDim2.new(0.5, 0, 1, 0)
@@ -1437,64 +1479,395 @@ local A = (function()
 					end)
 				end
 
-				-- Viền Aurora mượt cho cửa sổ chính
-				if Window.Main and Window.Main:IsA("GuiObject") then
-					local st = Window.Main:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke", Window.Main)
-					st.Thickness = 1.8
-					st.Color = Color3.new(1, 1, 1)
-					st.Transparency = 0.22
-					local sg = st:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient", st)
-					sg.Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromRGB(154, 108, 255)),
-						ColorSequenceKeypoint.new(0.45, Color3.fromRGB(68, 212, 255)),
-						ColorSequenceKeypoint.new(0.8, Color3.fromRGB(255, 138, 66)),
-						ColorSequenceKeypoint.new(1, Color3.fromRGB(154, 108, 255)),
+				-- Bảng màu Noel đổi trực tiếp (Noel Crimson / Frost Winter / Pine Gold / Candy Cane / Aurora / Ember)
+				local accentGrads, accentHalos, accentStrokes = {}, {}, {}
+				local PALETTES = {
+					{ name = "Noel Crimson", c1 = Color3.fromRGB(235, 58, 84),  c2 = Color3.fromRGB(255, 206, 118), c3 = Color3.fromRGB(142, 232, 255) },
+					{ name = "Frost Winter", c1 = Color3.fromRGB(118, 206, 255), c2 = Color3.fromRGB(224, 246, 255), c3 = Color3.fromRGB(186, 174, 255) },
+					{ name = "Pine Gold",    c1 = Color3.fromRGB(52, 218, 142),  c2 = Color3.fromRGB(255, 212, 104), c3 = Color3.fromRGB(242, 86, 108) },
+					{ name = "Candy Cane",   c1 = Color3.fromRGB(255, 86, 126),  c2 = Color3.fromRGB(255, 232, 238), c3 = Color3.fromRGB(134, 246, 222) },
+					{ name = "Aurora",       c1 = Color3.fromRGB(154, 108, 255), c2 = Color3.fromRGB(68, 212, 255),  c3 = Color3.fromRGB(255, 126, 196) },
+					{ name = "Ember",        c1 = Color3.fromRGB(255, 136, 52),  c2 = Color3.fromRGB(255, 86, 132),  c3 = Color3.fromRGB(186, 98, 255) },
+				}
+				local palIdx = 1
+				local function applyHalloPalette(idx)
+					palIdx = ((idx - 1) % #PALETTES) + 1
+					local p = PALETTES[palIdx]
+					local seq = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, p.c1),
+						ColorSequenceKeypoint.new(0.45, p.c2),
+						ColorSequenceKeypoint.new(0.8, p.c3),
+						ColorSequenceKeypoint.new(1, p.c1),
 					})
-					TS:Create(sg, TweenInfo.new(7, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
+					for _, g in ipairs(accentGrads) do
+						if g and g.Parent then g.Color = seq end
+					end
+					if getgenv().__YuseiHalloStatusGrad and getgenv().__YuseiHalloStatusGrad.Parent then
+						getgenv().__YuseiHalloStatusGrad.Color = seq
+					end
+					for _, h in ipairs(accentHalos) do
+						if h and h.Parent then h.BackgroundColor3 = p.c1 end
+					end
+					for _, s in ipairs(accentStrokes) do
+						if s and s.Parent then s.Color = p.c1 end
+					end
+					return p
 				end
 
-				-- Nâng cấp trực tiếp icon toggle của TopiUI thành Icon Mèo động có viền Aurora + bật nảy
-				if API.Gui then
-					for _, d in ipairs(API.Gui:GetDescendants()) do
-						if (d:IsA("ImageButton") or d:IsA("ImageLabel")) and tostring(d.Image):find("77671524243147", 1, true) then
-							d.ImageTransparency = 1
-							d.BackgroundColor3 = Color3.fromRGB(16, 17, 34)
-							d.BackgroundTransparency = 0.04
-							if not d:FindFirstChildOfClass("UICorner") then
-								Instance.new("UICorner", d).CornerRadius = UDim.new(1, 0)
-							end
-							local cSt = d:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke", d)
-							cSt.Thickness = 2.4
-							cSt.Color = Color3.new(1, 1, 1)
-							cSt.Transparency = 0.12
-							local cGr = cSt:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient", cSt)
-							cGr.Color = ColorSequence.new({
-								ColorSequenceKeypoint.new(0, Color3.fromRGB(154, 108, 255)),
-								ColorSequenceKeypoint.new(0.4, Color3.fromRGB(68, 212, 255)),
-								ColorSequenceKeypoint.new(0.75, Color3.fromRGB(255, 138, 66)),
-								ColorSequenceKeypoint.new(1, Color3.fromRGB(154, 108, 255)),
-							})
-							TS:Create(cGr, TweenInfo.new(3.4, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
-							local sz = math.max(d.AbsoluteSize.X, 46)
-							mountMiniCat(d, math.clamp(sz / 54, 0.72, 1.05))
-							local btn = d:IsA("GuiButton") and d or (d.Parent and d.Parent:IsA("GuiButton") and d.Parent)
-							if btn then
-								local sc = btn:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", btn)
-								btn.MouseEnter:Connect(function()
-									TS:Create(sc, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.12 }):Play()
-								end)
-								btn.MouseLeave:Connect(function()
-									TS:Create(sc, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-								end)
-								btn.MouseButton1Down:Connect(function()
-									TS:Create(sc, TweenInfo.new(0.08), { Scale = 0.88 }):Play()
-								end)
-								btn.MouseButton1Up:Connect(function()
-									TS:Create(sc, TweenInfo.new(0.26, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-								end)
-							end
+				-- Viền Noel + Tuyết rơi 60fps C++ + Dây đèn nháy Giáng Sinh cho cửa sổ chính TopiUI
+				if Window.Main and Window.Main:IsA("GuiObject") then
+					local st = Window.Main:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke", Window.Main)
+					st.Thickness = 2
+					st.Color = Color3.new(1, 1, 1)
+					st.Transparency = 0.16
+					local sg = st:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient", st)
+					sg.Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Color3.fromRGB(235, 58, 84)),
+						ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 206, 118)),
+						ColorSequenceKeypoint.new(0.8, Color3.fromRGB(142, 232, 255)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(235, 58, 84)),
+					})
+					accentGrads[#accentGrads + 1] = sg
+					TS:Create(sg, TweenInfo.new(6.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
+
+					-- Tuyết rơi Parallax C++ 60fps bên trong Window.Main
+					if not Window.Main:FindFirstChild("YuseiNoelSnowLayer") then
+						local sl = Instance.new("Frame")
+						sl.Name = "YuseiNoelSnowLayer"
+						sl.Size = UDim2.fromScale(1, 1)
+						sl.BackgroundTransparency = 1
+						sl.ClipsDescendants = true
+						sl.Active = false
+						sl.ZIndex = (Window.Main.ZIndex or 1)
+						sl.Parent = Window.Main
+						for i = 1, 14 do
+							local tier = i % 3
+							local sz = (tier == 0 and 3) or (tier == 1 and 5) or 7
+							local sx = ((i * 39 + tier * 17) % 94) / 100 + 0.03
+							local dur = (tier == 0 and 11) or (tier == 1 and 7.8) or 5.8
+							local fl = Instance.new("Frame")
+							fl.AnchorPoint = Vector2.new(0.5, 0.5)
+							fl.Position = UDim2.new(sx, 0, -0.08 - ((i % 4) * 0.05), 0)
+							fl.Size = UDim2.fromOffset(sz, sz)
+							fl.BackgroundColor3 = (i % 3 == 0) and Color3.fromRGB(204, 240, 255) or Color3.fromRGB(255, 252, 255)
+							fl.BackgroundTransparency = (tier == 0 and 0.58) or (tier == 1 and 0.38) or 0.74
+							fl.BorderSizePixel = 0
+							fl.Active = false
+							fl.ZIndex = sl.ZIndex
+							fl.Parent = sl
+							Instance.new("UICorner", fl).CornerRadius = UDim.new(1, 0)
+							TS:Create(fl, TweenInfo.new(dur, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, false, (i * 0.44) % 4.5), {
+								Position = UDim2.new(math.clamp(sx + 0.05, 0.02, 0.98), 0, 1.12, 0),
+							}):Play()
 						end
 					end
+
+					-- Dây đèn nháy Noel + ánh kính Specular trên đỉnh cửa sổ
+					if not Window.Main:FindFirstChild("YuseiNoelGarland") then
+						local gBar = Instance.new("Frame")
+						gBar.Name = "YuseiNoelGarland"
+						gBar.Size = UDim2.new(1, 0, 0, 12)
+						gBar.BackgroundTransparency = 1
+						gBar.Active = false
+						gBar.ZIndex = (Window.Main.ZIndex or 1) + 12
+						gBar.Parent = Window.Main
+						local bCols = { Color3.fromRGB(255, 76, 98), Color3.fromRGB(255, 212, 104), Color3.fromRGB(72, 236, 156), Color3.fromRGB(134, 228, 255) }
+						for i = 1, 11 do
+							local f = i / 12
+							local col = bCols[((i - 1) % #bCols) + 1]
+							local b = Instance.new("Frame")
+							b.AnchorPoint = Vector2.new(0.5, 0.5)
+							b.Position = UDim2.new(f, 0, 0, 4 + math.floor(math.sin(f * math.pi) * 3 + 0.5))
+							b.Size = UDim2.fromOffset(5, 5)
+							b.BackgroundColor3 = col
+							b.BackgroundTransparency = 0.08
+							b.BorderSizePixel = 0
+							b.Active = false
+							b.ZIndex = gBar.ZIndex + 1
+							b.Parent = gBar
+							Instance.new("UICorner", b).CornerRadius = UDim.new(1, 0)
+							TS:Create(b, TweenInfo.new(1.2 + (i % 3) * 0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, (i % 4) * 0.25), {
+								BackgroundTransparency = 0.65,
+							}):Play()
+						end
+					end
+				end
+
+				-- Quick Action Menu dùng chung (PC Chuột phải + Mobile Nhấn giữ 0.45s + Backdrop bắt click ngoài chuẩn TopBar)
+				local UIS_H = game:GetService("UserInputService")
+				local function attachQuickMenu(btn, getMovedFn)
+					if not (btn and btn:IsA("GuiButton") and API.Gui) then return end
+					local qpBg = Instance.new("TextButton")
+					qpBg.Size = UDim2.fromScale(1, 1)
+					qpBg.BackgroundTransparency = 1
+					qpBg.Text = ""
+					qpBg.AutoButtonColor = false
+					qpBg.Visible = false
+					qpBg.ZIndex = 89
+					qpBg.Parent = API.Gui
+					local qp = Instance.new("Frame")
+					qp.Name = "YuseiHalloQuickMenu"
+					qp.Size = UDim2.fromOffset(186, 0)
+					qp.AutomaticSize = Enum.AutomaticSize.Y
+					qp.BackgroundColor3 = Color3.fromRGB(20, 11, 17)
+					qp.BackgroundTransparency = 0.04
+					qp.BorderSizePixel = 0
+					qp.Visible = false
+					qp.ZIndex = 90
+					qp.Parent = API.Gui
+					Instance.new("UICorner", qp).CornerRadius = UDim.new(0, 14)
+					local qps = Instance.new("UIStroke", qp)
+					qps.Color = Color3.fromRGB(235, 58, 84)
+					qps.Thickness = 1.4
+					qps.Transparency = 0.22
+					accentStrokes[#accentStrokes + 1] = qps
+					local qpp = Instance.new("UIPadding", qp)
+					qpp.PaddingTop, qpp.PaddingBottom, qpp.PaddingLeft, qpp.PaddingRight = UDim.new(0, 7), UDim.new(0, 7), UDim.new(0, 7), UDim.new(0, 7)
+					local qpl = Instance.new("UIListLayout", qp)
+					qpl.Padding = UDim.new(0, 4)
+					qpl.SortOrder = Enum.SortOrder.LayoutOrder
+					local function closeHQP()
+						qp.Visible = false
+						qpBg.Visible = false
+					end
+					local function toggleHQP(forceShow)
+						local show = (forceShow ~= nil) and forceShow or (not qp.Visible)
+						qp.Visible = show
+						qpBg.Visible = show
+						if show then
+							local ap = btn.AbsolutePosition
+							local cam = workspace.CurrentCamera
+							local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+							qp.Position = UDim2.fromOffset((ap.X + 240 < vp.X) and (ap.X + 62) or math.max(10, ap.X - 188), math.clamp(ap.Y, 16, math.max(16, vp.Y - 195)))
+						end
+					end
+					qpBg.MouseButton1Click:Connect(closeHQP)
+					if rt then
+						rt.track(UIS_H.InputBegan:Connect(function(inp, gp)
+							if not gp and inp.KeyCode == Enum.KeyCode.Escape and qp.Visible then closeHQP() end
+						end))
+					end
+					local qItems = {
+						{ "Ẩn / Hiện Menu", Color3.fromRGB(204, 174, 255), function() pcall(function() Window:Minimize() end) end },
+						{ "❄ Đổi Màu Viền Noel", Color3.fromRGB(255, 206, 118), function()
+							local p = applyHalloPalette(palIdx + 1)
+							API.CreateNoti({ Title = "❄ YuseiHub Noel", Desc = "Đã đổi màu Noel: " .. p.name, Duration = 2.5 })
+						end },
+						{ "Bật / Tắt 3D Render", Color3.fromRGB(62, 232, 166), function()
+							getgenv().__Yusei3DOff = not (getgenv().__Yusei3DOff == true)
+							pcall(function() game:GetService("RunService"):Set3dRenderingEnabled(not getgenv().__Yusei3DOff) end)
+						end },
+						{ "Copy JobId Server", Color3.fromRGB(68, 212, 255), function()
+							if type(setclipboard) == "function" then
+								pcall(setclipboard, tostring(game.JobId or ""))
+								API.CreateNoti({ Title = "YuseiHub", Desc = "Đã sao chép JobId!", Duration = 3 })
+							end
+						end },
+						{ "Rejoin Server", Color3.fromRGB(255, 138, 186), function()
+							pcall(function() game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId, game.JobId, game:GetService("Players").LocalPlayer) end)
+						end },
+					}
+					for idx, qi in ipairs(qItems) do
+						local qb = Instance.new("TextButton")
+						qb.LayoutOrder = idx
+						qb.Size = UDim2.new(1, 0, 0, 26)
+						qb.BackgroundColor3 = Color3.fromRGB(20, 22, 40)
+						qb.AutoButtonColor = false
+						qb.Font = Enum.Font.GothamBold
+						qb.TextSize = 11
+						qb.TextColor3 = qi[2]
+						qb.TextXAlignment = Enum.TextXAlignment.Left
+						qb.Text = "  " .. qi[1]
+						qb.ZIndex = 91
+						qb.Parent = qp
+						Instance.new("UICorner", qb).CornerRadius = UDim.new(0, 8)
+						qb.MouseButton1Click:Connect(function() closeHQP(); qi[3]() end)
+					end
+					btn.MouseButton2Click:Connect(function() toggleHQP() end)
+					-- Nhấn giữ 0.45s mở Quick Menu trên Mobile & PC
+					local lpToken = 0
+					local lpTriggered = false
+					btn.InputBegan:Connect(function(inp)
+						if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+							lpToken = lpToken + 1
+							lpTriggered = false
+							local tok = lpToken
+							task.delay(0.45, function()
+								if lpToken == tok and btn and btn.Parent and (not getMovedFn or not getMovedFn()) then
+									lpTriggered = true
+									toggleHQP(true)
+								end
+							end)
+						end
+					end)
+					btn.InputEnded:Connect(function(inp)
+						if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+							lpToken = lpToken + 1
+						end
+					end)
+					return function()
+						if lpTriggered then
+							lpTriggered = false
+							return true
+						end
+						return false
+					end
+				end
+
+				-- Nâng cấp trực tiếp icon toggle của TopiUI thành Icon Mèo động có viền Aurora + bật nảy + Quick Menu
+				local patchedAny = false
+				local function patchLogoNode(d)
+					if not (d and d.Parent) or d:GetAttribute("__YuseiCatPatched") then return end
+					if not ((d:IsA("ImageButton") or d:IsA("ImageLabel")) and tostring(d.Image):find("77671524243147", 1, true)) then return end
+					patchedAny = true
+					d:SetAttribute("__YuseiCatPatched", true)
+					d.ImageTransparency = 1
+					d.BackgroundColor3 = Color3.fromRGB(16, 17, 34)
+					d.BackgroundTransparency = 0.04
+					if not d:FindFirstChildOfClass("UICorner") then
+						Instance.new("UICorner", d).CornerRadius = UDim.new(1, 0)
+					end
+					local cSt = d:FindFirstChildOfClass("UIStroke") or Instance.new("UIStroke", d)
+					cSt.Thickness = 2.4
+					cSt.Color = Color3.new(1, 1, 1)
+					cSt.Transparency = 0.12
+					local cGr = cSt:FindFirstChildOfClass("UIGradient") or Instance.new("UIGradient", cSt)
+					cGr.Color = ColorSequence.new({
+						ColorSequenceKeypoint.new(0, Color3.fromRGB(235, 58, 84)),
+						ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 206, 118)),
+						ColorSequenceKeypoint.new(0.8, Color3.fromRGB(142, 232, 255)),
+						ColorSequenceKeypoint.new(1, Color3.fromRGB(235, 58, 84)),
+					})
+					accentGrads[#accentGrads + 1] = cGr
+					TS:Create(cGr, TweenInfo.new(3.4, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
+					local sz = math.max(d.AbsoluteSize.X, 46)
+					mountMiniCat(d, math.clamp(sz / 54, 0.72, 1.05))
+					local btn = d:IsA("GuiButton") and d or (d.Parent and d.Parent:IsA("GuiButton") and d.Parent)
+					if btn then
+						local sc = btn:FindFirstChildOfClass("UIScale") or Instance.new("UIScale", btn)
+						local curTw, hov = nil, false
+						local function setSc(val, info)
+							if curTw then pcall(function() curTw:Cancel() end) end
+							curTw = TS:Create(sc, info, { Scale = val })
+							curTw:Play()
+						end
+						btn.MouseEnter:Connect(function() hov = true; setSc(1.12, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out)) end)
+						btn.MouseLeave:Connect(function() hov = false; setSc(1, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)) end)
+						btn.MouseButton1Down:Connect(function() setSc(0.88, TweenInfo.new(0.08)) end)
+						btn.MouseButton1Up:Connect(function() setSc(hov and 1.12 or 1, TweenInfo.new(0.26, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out)) end)
+						attachQuickMenu(btn)
+					end
+				end
+				if API.Gui then
+					for _, d in ipairs(API.Gui:GetDescendants()) do
+						patchLogoNode(d)
+					end
+					if rt then
+						rt.track(API.Gui.DescendantAdded:Connect(function(d)
+							task.defer(patchLogoNode, d)
+						end))
+					end
+					-- Dự phòng: nếu TopiUI đổi asset ID không tạo nút cũ sau 1.5s -> tự dựng nút Mèo Aurora nổi
+					task.delay(1.5, function()
+						if patchedAny or not (API.Gui and API.Gui.Parent) or (rt and not rt.alive) then return end
+						if API.Gui:FindFirstChild("YuseiHalloCatHolder") then return end
+						local holder = Instance.new("Frame")
+						holder.Name = "YuseiHalloCatHolder"
+						holder.Size = UDim2.fromOffset(56, 56)
+						holder.Position = UDim2.new(0, 18, 0.5, -28)
+						holder.BackgroundTransparency = 1
+						holder.ZIndex = 70
+						holder.Parent = API.Gui
+						local halo = Instance.new("Frame")
+						halo.AnchorPoint = Vector2.new(0.5, 0.5)
+						halo.Position = UDim2.fromScale(0.5, 0.5)
+						halo.Size = UDim2.fromOffset(66, 66)
+						halo.BackgroundColor3 = Color3.fromRGB(154, 108, 255)
+						halo.BackgroundTransparency = 0.78
+						halo.BorderSizePixel = 0
+						halo.Active = false
+						halo.ZIndex = 70
+						halo.Parent = holder
+						Instance.new("UICorner", halo).CornerRadius = UDim.new(1, 0)
+						accentHalos[#accentHalos + 1] = halo
+						TS:Create(halo, TweenInfo.new(2.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+							Size = UDim2.fromOffset(76, 76),
+							BackgroundTransparency = 0.94,
+						}):Play()
+						local fBtn = Instance.new("TextButton")
+						fBtn.Name = "YuseiHalloCatBtn"
+						fBtn.Size = UDim2.fromScale(1, 1)
+						fBtn.BackgroundColor3 = Color3.fromRGB(16, 17, 34)
+						fBtn.BackgroundTransparency = 0.04
+						fBtn.AutoButtonColor = false
+						fBtn.Text = ""
+						fBtn.ZIndex = 72
+						fBtn.Parent = holder
+						Instance.new("UICorner", fBtn).CornerRadius = UDim.new(1, 0)
+						local fSt = Instance.new("UIStroke", fBtn)
+						fSt.Thickness = 2.4
+						fSt.Color = Color3.new(1, 1, 1)
+						fSt.Transparency = 0.1
+						local fGr = Instance.new("UIGradient", fSt)
+						fGr.Color = ColorSequence.new({
+							ColorSequenceKeypoint.new(0, Color3.fromRGB(154, 108, 255)),
+							ColorSequenceKeypoint.new(0.45, Color3.fromRGB(68, 212, 255)),
+							ColorSequenceKeypoint.new(0.8, Color3.fromRGB(255, 138, 66)),
+							ColorSequenceKeypoint.new(1, Color3.fromRGB(154, 108, 255)),
+						})
+						accentGrads[#accentGrads + 1] = fGr
+						TS:Create(fGr, TweenInfo.new(3.4, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
+						mountMiniCat(fBtn, 0.96)
+						local sc = Instance.new("UIScale", fBtn)
+						local curTw, hov = nil, false
+						local function setSc(val, info)
+							if curTw then pcall(function() curTw:Cancel() end) end
+							curTw = TS:Create(sc, info, { Scale = val })
+							curTw:Play()
+						end
+						fBtn.MouseEnter:Connect(function() hov = true; setSc(1.12, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out)) end)
+						fBtn.MouseLeave:Connect(function() hov = false; setSc(1, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)) end)
+						local dragging, moved, dStart, pStart = false, false, nil, nil
+						local consumeLP = attachQuickMenu(fBtn, function() return moved end)
+						fBtn.InputBegan:Connect(function(inp)
+							if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+								dragging, moved, dStart, pStart = true, false, inp.Position, holder.Position
+								setSc(0.88, TweenInfo.new(0.08))
+							end
+						end)
+						local cCh = UIS_H.InputChanged:Connect(function(inp)
+							if dragging and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+								local d = inp.Position - dStart
+								if d.Magnitude > 5 then moved = true end
+								local cam = workspace.CurrentCamera
+								local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+								local nx = math.clamp(pStart.X.Scale * vp.X + pStart.X.Offset + d.X, 6, math.max(6, vp.X - 62))
+								local ny = math.clamp(pStart.Y.Scale * vp.Y + pStart.Y.Offset + d.Y, 6, math.max(6, vp.Y - 62))
+								holder.Position = UDim2.fromOffset(math.floor(nx), math.floor(ny))
+							end
+						end)
+						local cEnd = UIS_H.InputEnded:Connect(function(inp)
+							if dragging and (inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) then
+								dragging = false
+								setSc(hov and 1.12 or 1, TweenInfo.new(0.26, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out))
+							end
+						end)
+						if rt then rt.track(cCh); rt.track(cEnd) end
+						local camH = workspace.CurrentCamera
+						if camH and rt then
+							rt.track(camH:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+								if not (holder and holder.Parent) then return end
+								local vp = camH.ViewportSize
+								local p = holder.Position
+								local hx, hy = p.X.Scale * vp.X + p.X.Offset, p.Y.Scale * vp.Y + p.Y.Offset
+								holder.Position = UDim2.fromOffset(math.floor(math.clamp(hx, 6, math.max(6, vp.X - 62))), math.floor(math.clamp(hy, 6, math.max(6, vp.Y - 62))))
+							end))
+						end
+						fBtn.MouseButton1Click:Connect(function()
+							if moved or (consumeLP and consumeLP()) then moved = false; return end
+							pcall(function() Window:Minimize() end)
+						end)
+					end)
 				end
 			end)
 		end)
@@ -1528,8 +1901,8 @@ local A = (function()
 		task.delay(1, function()
 			pcall(function()
 				Library:Notify({
-					Title = "YuseiHub • Aurora Pro",
-					Content = "Bấm Icon Mèo hoặc phím LeftControl để ẩn / hiện GUI.",
+					Title = "❄ YuseiHub • Noel Edition",
+					Content = "Bấm Icon Mèo Ông Già Noel hoặc LeftControl để ẩn / hiện GUI.",
 					Duration = 5,
 				})
 			end)
@@ -2643,11 +3016,11 @@ do
 	local frame = Instance.new("Frame")
 	frame.Name = "Main"
 	frame.AnchorPoint = Vector2.new(0.5, 0)
-	frame.Position = UDim2.new(0.5, 0, 0, 12)
+	frame.Position = UDim2.new(0.5, 0, 0, 54)
 	frame.Size = UDim2.new(0.88, 0, 0, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.Y
-	frame.BackgroundColor3 = Color3.fromRGB(12, 13, 24)
-	frame.BackgroundTransparency = 0.06
+	frame.BackgroundColor3 = Color3.fromRGB(20, 11, 17)
+	frame.BackgroundTransparency = 0.05
 	frame.BorderSizePixel = 0
 	frame.Parent = gui
 
@@ -2659,16 +3032,18 @@ do
 	corner.Parent = frame
 	local stroke = Instance.new("UIStroke")
 	stroke.Color = Color3.fromRGB(255, 255, 255)
-	stroke.Thickness = 1.8
-	stroke.Transparency = 0.18
+	stroke.Thickness = 1.9
+	stroke.Transparency = 0.16
 	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	stroke.Parent = frame
 	local strokeGrad = Instance.new("UIGradient", stroke)
 	strokeGrad.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(154, 108, 255)),
-		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(68, 212, 255)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 138, 66)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(235, 58, 84)),
+		ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 206, 118)),
+		ColorSequenceKeypoint.new(0.8, Color3.fromRGB(142, 232, 255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(235, 58, 84)),
 	})
+	getgenv().__YuseiHalloStatusGrad = strokeGrad
 	game:GetService("TweenService"):Create(
 		strokeGrad,
 		TweenInfo.new(5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
@@ -2700,13 +3075,16 @@ do
 	liveDot.BorderSizePixel = 0
 	liveDot.Parent = headRow
 	Instance.new("UICorner", liveDot).CornerRadius = UDim.new(1, 0)
+	game:GetService("TweenService"):Create(liveDot, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+		BackgroundTransparency = 0.55,
+	}):Play()
 
 	local titleLabel = Instance.new("TextLabel")
 	titleLabel.BackgroundTransparency = 1
 	titleLabel.Position = UDim2.fromOffset(16, 0)
 	titleLabel.Size = UDim2.new(0.62, -16, 1, 0)
 	titleLabel.Font = Enum.Font.GothamBlack
-	titleLabel.Text = tr("YuseiHub Status")
+	titleLabel.Text = tr("YuseiHub Status") .. " ▾"
 	titleLabel.TextColor3 = Color3.fromRGB(204, 174, 255)
 	titleLabel.TextSize = 15
 	titleLabel.TextXAlignment = Enum.TextXAlignment.Left
@@ -2737,6 +3115,54 @@ do
 	statusLabel.LayoutOrder = 2
 	statusLabel.Parent = frame
 
+	-- Kéo thả kẹp biên + bấm tiêu đề để thu gọn/mở rộng thanh Status + tự kẹp khi đổi kích thước màn hình
+	do
+		local UIS = game:GetService("UserInputService")
+		local dragging, moved, dragStart, sx, sy = false, false, nil, 0, 0
+		frame.Active = true
+		frame.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				dragging, moved, dragStart = true, false, input.Position
+				local cam = workspace.CurrentCamera
+				local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+				local p = frame.Position
+				sx = p.X.Scale * vp.X + p.X.Offset
+				sy = p.Y.Scale * vp.Y + p.Y.Offset
+			end
+		end)
+		getgenv().__BF_Track(UIS.InputChanged:Connect(function(input)
+			if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+				local d = input.Position - dragStart
+				if d.Magnitude > 6 then
+					moved = true
+					local cam = workspace.CurrentCamera
+					local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+					frame.Position = UDim2.fromOffset(math.clamp(sx + d.X, 120, math.max(120, vp.X - 120)), math.clamp(sy + d.Y, 10, math.max(10, vp.Y - 60)))
+				end
+			end
+		end))
+		getgenv().__BF_Track(UIS.InputEnded:Connect(function(input)
+			if dragging and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+				dragging = false
+				if not moved then
+					statusLabel.Visible = not statusLabel.Visible
+					local baseT = titleLabel.Text:gsub("%s*[▾▸]$", "")
+					titleLabel.Text = baseT .. (statusLabel.Visible and " ▾" or " ▸")
+				end
+			end
+		end))
+		local cam = workspace.CurrentCamera
+		if cam then
+			getgenv().__BF_Track(cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+				if not (frame and frame.Parent) then return end
+				local vp = cam.ViewportSize
+				local p = frame.Position
+				local fx, fy = p.X.Scale * vp.X + p.X.Offset, p.Y.Scale * vp.Y + p.Y.Offset
+				frame.Position = UDim2.fromOffset(math.clamp(fx, 120, math.max(120, vp.X - 120)), math.clamp(fy, 10, math.max(10, vp.Y - 60)))
+			end))
+		end
+	end
+
 	local lastStatus, lastPerfAt, perfFrames, perfAcc = nil, 0, 0, 0
 	local statsSvc = game:GetService("Stats")
 	getgenv().__BF_Track(game:GetService("RunService").Heartbeat:Connect(function(dt)
@@ -2749,6 +3175,7 @@ do
 			local ping = "--"
 			pcall(function() ping = tostring(math.floor(statsSvc.Network.ServerStatsItem["Data Ping"]:GetValue())) end)
 			perfLabel.Text = tostring(fps) .. "fps • " .. ping .. "ms"
+			perfLabel.TextColor3 = (fps >= 50 and Color3.fromRGB(62, 232, 166)) or (fps >= 30 and Color3.fromRGB(255, 184, 72)) or Color3.fromRGB(255, 98, 126)
 		end
 	end))
 
@@ -2756,7 +3183,7 @@ do
 		local active = computeActive()
 		local text = (override and tick() < overrideUntil) and tr(override) or autoStatus(active)
 		local st = tr("Status") .. " : " .. text
-		local title = tr("YuseiHub Status")
+		local title = tr("YuseiHub Status") .. (statusLabel.Visible and " ▾" or " ▸")
 		if titleLabel.Text ~= title then
 			titleLabel.Text = title
 		end
@@ -3827,7 +4254,7 @@ function HopServer(R, stop)
 	require(game:GetService("ReplicatedStorage").Notification)
 		.new("<Color=Red>YuseiHub : Wait " .. K .. "s [Hop Server]<Color=/>")
 		:Display()
-	while wait(K) do
+	while task.wait(K) do
 		if shouldStop() then
 			return
 		end
@@ -4923,34 +5350,43 @@ end
 spawn(function()
 	local R = tick()
 	repeat
-		wait(1)
+		task.wait(0.8)
+		if getgenv().__BF_RT and not getgenv().__BF_RT.alive then return end
 		if tick() - R > 179 then
 			pcall(function()
 				game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("SetTeam", "Pirates")
 			end)
 			R = tick()
-			wait(10)
+			task.wait(8)
 		end
 	until game:FindFirstChild("CoreGui") and game.Players.LocalPlayer and game.Players.LocalPlayer.Character
 	R = tick()
 	repeat
-		wait(1)
+		task.wait(0.8)
+		if getgenv().__BF_RT and not getgenv().__BF_RT.alive then return end
 		if tick() - R > 169 then
 			R = tick()
-			wait(10)
+			task.wait(8)
 		end
 	until game.Players.LocalPlayer:FindFirstChild("Backpack") and (game.Players.LocalPlayer:GetMouse())
+	local scParent = (gethui and gethui()) or game:GetService("CoreGui")
+	pcall(function()
+		local oldSc = scParent:FindFirstChild("SCGUI")
+		if oldSc then oldSc:Destroy() end
+	end)
 	R = Instance.new("ScreenGui")
 	R.Name = "SCGUI"
 	R.IgnoreGuiInset = true
-	R.Parent = game:GetService("Players").LocalPlayer.PlayerGui
+	R.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	R.DisplayOrder = 995
+	R.Parent = scParent
 	R.ResetOnSpawn = false
 	getgenv().SCGUI = R
 	repeat
 		task.wait(0.5)
 	until SCGUI
 	K = Instance.new("ImageLabel", SCGUI)
-	K.BackgroundColor3 = Color3.fromRGB(7, 8, 16)
+	K.BackgroundColor3 = Color3.fromRGB(12, 7, 11)
 	K.Position = UDim2.new(0, 0, 0, 0)
 	K.Size = UDim2.new(1, 0, 1, 0)
 	K.BorderSizePixel = 0
@@ -4959,32 +5395,47 @@ spawn(function()
 	local bsCard = Instance.new("Frame", K)
 	bsCard.AnchorPoint = Vector2.new(0.5, 0.5)
 	bsCard.Position = UDim2.new(0.5, 0, 0.5, 0)
-	bsCard.Size = UDim2.fromOffset(380, 128)
-	bsCard.BackgroundColor3 = Color3.fromRGB(14, 15, 28)
+	bsCard.Size = UDim2.fromOffset(396, 158)
+	bsCard.BackgroundColor3 = Color3.fromRGB(22, 12, 18)
 	bsCard.BorderSizePixel = 0
 	Instance.new("UICorner", bsCard).CornerRadius = UDim.new(0, 18)
 	local bsStroke = Instance.new("UIStroke", bsCard)
-	bsStroke.Color = Color3.fromRGB(154, 108, 255)
-	bsStroke.Thickness = 1.6
-	bsStroke.Transparency = 0.25
+	bsStroke.Color = Color3.fromRGB(235, 58, 84)
+	bsStroke.Thickness = 1.8
+	bsStroke.Transparency = 0.2
 	local bsBrand = Instance.new("TextLabel", bsCard)
 	bsBrand.Position = UDim2.fromOffset(18, 16)
 	bsBrand.Size = UDim2.new(1, -36, 0, 26)
 	bsBrand.BackgroundTransparency = 1
 	bsBrand.Font = Enum.Font.GothamBlack
 	bsBrand.TextSize = 20
-	bsBrand.TextColor3 = Color3.fromRGB(204, 174, 255)
-	bsBrand.Text = "YuseiHub • OLED AFK Mode"
+	bsBrand.TextColor3 = Color3.fromRGB(255, 206, 124)
+	bsBrand.Text = "❄ YuseiHub • Noel OLED AFK"
 	getgenv().BS_Text = Instance.new("TextLabel", bsCard)
 	BS_Text.BackgroundTransparency = 1
-	BS_Text.Size = UDim2.new(1, -36, 0, 62)
+	BS_Text.Size = UDim2.new(1, -36, 0, 56)
 	BS_Text.Position = UDim2.fromOffset(18, 48)
-	BS_Text.TextSize = 15
-	BS_Text.TextColor3 = Color3.fromRGB(232, 236, 252)
+	BS_Text.TextSize = 14.5
+	BS_Text.TextColor3 = Color3.fromRGB(250, 242, 244)
 	BS_Text.Font = Enum.Font.GothamMedium
 	BS_Text.TextWrapped = true
 	BS_Text.RichText = true
-	BS_Default = '\10<font color="#7E88B2"><font size="12">Tắt Black Screen trong Setting để bật lại 3D</font></font>'
+	local bsExit = Instance.new("TextButton", bsCard)
+	bsExit.AnchorPoint = Vector2.new(0.5, 1)
+	bsExit.Position = UDim2.new(0.5, 0, 1, -14)
+	bsExit.Size = UDim2.fromOffset(196, 30)
+	bsExit.BackgroundColor3 = Color3.fromRGB(218, 46, 74)
+	bsExit.AutoButtonColor = false
+	bsExit.Font = Enum.Font.GothamBold
+	bsExit.TextSize = 12
+	bsExit.TextColor3 = Color3.new(1, 1, 1)
+	bsExit.Text = "✕ Tắt Màn Đen (Bật 3D)"
+	Instance.new("UICorner", bsExit).CornerRadius = UDim.new(1, 0)
+	bsExit.MouseButton1Click:Connect(function()
+		K.Visible = false
+		pcall(function() game:GetService("RunService"):Set3dRenderingEnabled(true) end)
+	end)
+	BS_Default = '\10<font color="#CFAAB6"><font size="12">Tắt Black Screen trong Setting hoặc bấm nút bên dưới</font></font>'
 	getgenv().UpdateBlackScreenText = function(R)
 		BS_Text.Text = tostring(R or "") .. BS_Default
 	end
@@ -19876,49 +20327,67 @@ FishingSection.CreateToggle(
 		Default = Settings["Auto Slap Battle"] or false,
 	},
 	function(V)
+		SaveSettings("Auto Slap Battle", V)
+		if getgenv().__BF_SlapBarConn then
+			pcall(function() getgenv().__BF_SlapBarConn:Disconnect() end)
+			getgenv().__BF_SlapBarConn = nil
+		end
+		if getgenv().__BF_SlapEvtConn then
+			pcall(function() getgenv().__BF_SlapEvtConn:Disconnect() end)
+			getgenv().__BF_SlapEvtConn = nil
+		end
 		if V then
-			spawn(function()
-				while Settings["Auto Slap Battle"] and (task.wait()) do
+			task.spawn(function()
+				local boundRemote = nil
+				while Settings["Auto Slap Battle"] and (not getgenv().__BF_RT or getgenv().__BF_RT.alive) do
 					pcall(function()
-						if not game:GetService("Players").LocalPlayer:FindFirstChild("RemoteEvent") then
-							repeat
-								wait()
-							until game:GetService("Players").LocalPlayer:FindFirstChild("RemoteEvent")
-							local y, P = game:GetService("Players").LocalPlayer.RemoteEvent
-							y.OnClientEvent:Connect(function(Y, H, C, J, F, F, F, q)
-								if Y == "startBar" and J == game.Players.LocalPlayer then
-									local J, q = 0.96 / (C * 0.5), 0.2 / (C * 1.5)
-									if P then
-										P:Disconnect()
-									end
-									P = game:GetService("RunService").Heartbeat:Connect(function()
-										local c = workspace:GetServerTimeNow()
-										local D = 0.02 + (c - H) % C * J
-										D = (function() if D >= 0.98 then return 0.98 - (D - 0.98) else return D end end)()
-										local J
-										if F then
-											J = 0.5
-										else
-											J = 0.4 + (c - H) % (C * 3) * q
-											J = (function() if J >= 0.6 then return 0.6 - (J - 0.6) else return J end end)()
+						local y = game:GetService("Players").LocalPlayer:FindFirstChild("RemoteEvent")
+						if y and y ~= boundRemote then
+							boundRemote = y
+							if getgenv().__BF_SlapEvtConn then
+								pcall(function() getgenv().__BF_SlapEvtConn:Disconnect() end)
+							end
+							getgenv().__BF_SlapEvtConn = (getgenv().__BF_Track or function(c) return c end)(
+								y.OnClientEvent:Connect(function(Y, H, C, J, F, F, F, q)
+									if not Settings["Auto Slap Battle"] then return end
+									if Y == "startBar" and J == game.Players.LocalPlayer then
+										local sp1, sp2 = 0.96 / (C * 0.5), 0.2 / (C * 1.5)
+										if getgenv().__BF_SlapBarConn then
+											pcall(function() getgenv().__BF_SlapBarConn:Disconnect() end)
 										end
-										if math.abs(D - J) < 0.03 then
-											y:FireServer("Jump", workspace:GetServerTimeNow())
+										getgenv().__BF_SlapBarConn = (getgenv().__BF_Track or function(c) return c end)(
+											game:GetService("RunService").Heartbeat:Connect(function()
+												if not Settings["Auto Slap Battle"] then
+													if getgenv().__BF_SlapBarConn then
+														pcall(function() getgenv().__BF_SlapBarConn:Disconnect() end)
+														getgenv().__BF_SlapBarConn = nil
+													end
+													return
+												end
+												local c = workspace:GetServerTimeNow()
+												local D = 0.02 + (c - H) % C * sp1
+												if D >= 0.98 then D = 0.98 - (D - 0.98) end
+												local targetVal = F and 0.5 or (0.4 + (c - H) % (C * 3) * sp2)
+												if not F and targetVal >= 0.6 then targetVal = 0.6 - (targetVal - 0.6) end
+												if math.abs(D - targetVal) < 0.03 then
+													y:FireServer("Jump", workspace:GetServerTimeNow())
+												end
+											end)
+										)
+									elseif Y == "killBar" then
+										if getgenv().__BF_SlapBarConn then
+											pcall(function() getgenv().__BF_SlapBarConn:Disconnect() end)
+											getgenv().__BF_SlapBarConn = nil
 										end
-									end)
-								elseif Y == "killBar" then
-									if P then
-										P:Disconnect()
-										P = nil
 									end
-								end
-							end)
+								end)
+							)
 						end
 					end)
+					task.wait(0.25)
 				end
 			end)
 		end
-		SaveSettings("Auto Slap Battle", V)
 	end
 )
 _, R = Settings["Save Position Fishing"], "Position : "
@@ -20360,8 +20829,8 @@ end
 AttackAllMobSection.CreateToggle(
 	{ Title = "Auto Attack All Mob and Boss", Desc = nil, Default = Settings["Auto Attack All Mob and Boss"] or false },
 	function(X)
-		spawn(function()
-			while Settings["Auto Attack All Mob and Boss"] and (wait()) do
+		task.spawn(function()
+			while Settings["Auto Attack All Mob and Boss"] and (not getgenv().__BF_RT or getgenv().__BF_RT.alive) and (task.wait()) do
 				local _, _ = pcall(function()
 					if not StackFarmOther then
 						return
@@ -23413,10 +23882,10 @@ function manageTween(J, F, q, c, lvl)
 	l(true)
 	getgenv().noclip = true
 
-	-- noclip thuyền + nhân vật
+	-- noclip thuyền + nhân vật (theo dõi qua __BF_Track tránh rò rỉ khi unload giữa chừng)
 	do
 		local parts, nextScan = {}, 0
-		noclipConn = x.Stepped:Connect(function()
+		noclipConn = (getgenv().__BF_Track or function(c) return c end)(x.Stepped:Connect(function()
 			if finished or not J.Parent then
 				return
 			end
@@ -23442,7 +23911,7 @@ function manageTween(J, F, q, c, lvl)
 					parts[i].CanCollide = false
 				end
 			end
-		end)
+		end))
 	end
 
 	-- đích hiệu dụng: có người trên pháo -> giữ Y 160 (gần Tiki 1000), né vùng Tiki
@@ -33178,6 +33647,19 @@ loadstring(
 x = game:GetService("RunService")
 
 if not getgenv().__NOCLIP_STEPPED then
+	local _ncChar, _ncParts, _ncConn = nil, {}, nil
+	local function _ncBind(char)
+		if _ncConn then pcall(function() _ncConn:Disconnect() end); _ncConn = nil end
+		_ncChar = char
+		_ncParts = {}
+		if not char then return end
+		for _, p in ipairs(char:GetDescendants()) do
+			if p:IsA("BasePart") then _ncParts[#_ncParts + 1] = p end
+		end
+		_ncConn = getgenv().__BF_Track(char.DescendantAdded:Connect(function(p)
+			if p:IsA("BasePart") then _ncParts[#_ncParts + 1] = p end
+		end))
+	end
 	getgenv().__NOCLIP_STEPPED = x.Stepped:Connect(function()
 		local char = t.Character
 		if not char then
@@ -33187,8 +33669,10 @@ if not getgenv().__NOCLIP_STEPPED then
 			return Settings.Noclip or TweenManager.currentTween or ToggleNoclip()
 		end)
 		if ok and on then
-			for _, p in ipairs(char:GetDescendants()) do
-				if p:IsA("BasePart") and p.CanCollide then
+			if char ~= _ncChar then _ncBind(char) end
+			for i = 1, #_ncParts do
+				local p = _ncParts[i]
+				if p and p.Parent and p.CanCollide then
 					p.CanCollide = false
 				end
 			end
