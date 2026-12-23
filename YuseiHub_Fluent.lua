@@ -105,12 +105,12 @@ local Library = loadstring(game:HttpGetAsync("https://github.com/ActualMasterOog
 local InterfaceManager = loadstring(game:HttpGetAsync("https://raw.githubusercontent.com/ActualMasterOogway/Fluent-Renewed/master/Addons/InterfaceManager.luau"))()
 
 local Window = Library:CreateWindow({
-    Title = "❄ YuseiHub Noel",
-    SubTitle = "Noel Edition v7.0 • by Yusei",
+    Title = "❄ YuseiHub Noel Royale",
+    SubTitle = "Noel Royale v8.0 • by Yusei",
     TabWidth = 160,
     Theme = "Dark",
     Acrylic = false,
-    Size = UDim2.fromOffset(575, 430),
+    Size = UDim2.fromOffset(590, 442),
     MinimizeKey = Enum.KeyCode.RightControl
 })
 _YFRT.Library = Library
@@ -1981,6 +1981,30 @@ task.spawn(function()
                                         })
                                         _YFRT._fluentWinGrad = gr
                                         TweenService:Create(gr, TweenInfo.new(6.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
+                                        -- Nhuộm nền Velvet Noel tinh tế + ánh kính Specular cạnh trên
+                                        pcall(function()
+                                            if cur.BackgroundTransparency < 0.8 then
+                                                cur.BackgroundColor3 = Color3.fromRGB(19, 10, 16)
+                                            end
+                                            if not cur:FindFirstChild("YuseiSpecularRim") then
+                                                local rim = Instance.new("Frame")
+                                                rim.Name = "YuseiSpecularRim"
+                                                rim.Position = UDim2.new(0, 18, 0, 0)
+                                                rim.Size = UDim2.new(1, -36, 0, 1)
+                                                rim.BackgroundColor3 = Color3.fromRGB(255, 248, 246)
+                                                rim.BackgroundTransparency = 0.42
+                                                rim.BorderSizePixel = 0
+                                                rim.Active = false
+                                                rim.ZIndex = 22
+                                                rim.Parent = cur
+                                                local rg = Instance.new("UIGradient", rim)
+                                                rg.Transparency = NumberSequence.new({
+                                                    NumberSequenceKeypoint.new(0, 1),
+                                                    NumberSequenceKeypoint.new(0.5, 0),
+                                                    NumberSequenceKeypoint.new(1, 1),
+                                                })
+                                            end
+                                        end)
 
                                         -- Tuyết rơi Parallax C++ 60fps bên trong khung Fluent
                                         if not cur:FindFirstChild("YuseiNoelSnowLayer") then

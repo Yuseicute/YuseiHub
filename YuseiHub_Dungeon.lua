@@ -7613,6 +7613,32 @@ function Window:_build()
             btw:Play()
             self.Maid:Give(function() pcall(function() gtw:Cancel(); btw:Cancel() end) end)
         end
+
+        -- Dải ánh sáng Noel Royale tinh tế dưới Topbar (60fps.design Accent Divider)
+        local topGlow = Util.New("Frame", {
+            Name = "YuseiNoelTopGlow",
+            Position = UDim2.new(0, 14, 0, TOP - 1),
+            Size = UDim2.new(1, -28, 0, 2),
+            BackgroundColor3 = Color3.new(1, 1, 1),
+            BackgroundTransparency = 0.25,
+            Active = false,
+            ZIndex = 10,
+            Parent = root,
+        })
+        Util.New("UIGradient", {
+            Theme = {
+                Color = function(t)
+                    return ColorSequence.new({
+                        ColorSequenceKeypoint.new(0, t.Background),
+                        ColorSequenceKeypoint.new(0.25, t.Accent),
+                        ColorSequenceKeypoint.new(0.5, t.AccentAlt),
+                        ColorSequenceKeypoint.new(0.75, Color3.fromRGB(162, 240, 255)),
+                        ColorSequenceKeypoint.new(1, t.Background),
+                    })
+                end,
+            },
+            Parent = topGlow,
+        })
     end
     self.UIScale = Util.New("UIScale", { Parent = root })
 
@@ -14535,15 +14561,15 @@ end)
 function UI.build()
     UI.library = UI.loadLibrary()
     UI.window = UI.library:CreateWindow({
-        Title = "❄ YuseiHub Noel",
-        Subtitle = "Dungeon & Event Noel Edition • by Yusei",
+        Title = "❄ YuseiHub Noel Royale",
+        Subtitle = "Dungeon & Event v8.0 • by Yusei",
         Icon = "sparkles",
         Tags = {
-            { Text = "v7.0 NOEL", Color = Color3.fromRGB(235, 58, 84) },
+            { Text = "v8.0 NOEL", Color = Color3.fromRGB(238, 56, 84) },
             { Text = Catalog.label },
         },
         GuiName = "YuseiHubDungeon",
-        Folder = "YuseiHub_Dungeon_v7_" .. tostring(player.UserId),
+        Folder = "YuseiHub_Dungeon_v8_" .. tostring(player.UserId),
         Size = UDim2.fromOffset(790, 560),
         MinSize = Vector2.new(300, 320),
         Theme = "Noel Crimson",
@@ -14553,7 +14579,7 @@ function UI.build()
         CloseAction = "Confirm",
         User = false,
     })
-    pcall(function() UI.window:SetWatermark("❄ YuseiHub Noel • " .. Catalog.label) end)
+    pcall(function() UI.window:SetWatermark("❄ YuseiHub Noel Royale • " .. Catalog.label) end)
     UI.gui = {Destroy = function()
         pcall(function() Services.RunService:Set3dRenderingEnabled(true) end)
         if UI.emergencyGui then UI.emergencyGui:Destroy(); UI.emergencyGui = nil end

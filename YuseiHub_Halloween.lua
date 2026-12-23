@@ -292,7 +292,7 @@ local function guardUI(obj, label)
 					res = table.pack(pcall(v, ...))
 				end
 				if not res[1] then
-					warn(("[BananaFix] %s.%s failed: %s"):format(label, tostring(k), tostring(res[2])))
+					warn(("[YuseiHub] %s.%s failed: %s"):format(label, tostring(k), tostring(res[2])))
 					return uiStub()
 				end
 				return guardUI(res[2], label .. "." .. tostring(k)), unpack(res, 3, res.n)
@@ -1529,6 +1529,29 @@ local A = (function()
 					})
 					accentGrads[#accentGrads + 1] = sg
 					TS:Create(sg, TweenInfo.new(6.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 }):Play()
+					pcall(function()
+						if Window.Main.BackgroundTransparency < 0.8 then
+							Window.Main.BackgroundColor3 = Color3.fromRGB(18, 10, 15)
+						end
+						if not Window.Main:FindFirstChild("YuseiSpecularRim") then
+							local rim = Instance.new("Frame")
+							rim.Name = "YuseiSpecularRim"
+							rim.Position = UDim2.new(0, 18, 0, 0)
+							rim.Size = UDim2.new(1, -36, 0, 1)
+							rim.BackgroundColor3 = Color3.fromRGB(255, 248, 246)
+							rim.BackgroundTransparency = 0.42
+							rim.BorderSizePixel = 0
+							rim.Active = false
+							rim.ZIndex = (Window.Main.ZIndex or 1) + 14
+							rim.Parent = Window.Main
+							local rg = Instance.new("UIGradient", rim)
+							rg.Transparency = NumberSequence.new({
+								NumberSequenceKeypoint.new(0, 1),
+								NumberSequenceKeypoint.new(0.5, 0),
+								NumberSequenceKeypoint.new(1, 1),
+							})
+						end
+					end)
 
 					-- Tuyết rơi Parallax C++ 60fps bên trong Window.Main
 					if not Window.Main:FindFirstChild("YuseiNoelSnowLayer") then
@@ -1924,14 +1947,20 @@ local A = (function()
 
 	function API.CreateNoti(s)
 		s = s or {}
-		local title = s.Title
-		if title == nil or title == "" or title == "Banana Cat Hub" then
-			title = "YuseiHub"
+		local title = tostring(s.Title or "")
+		local loT = title:lower()
+		if title == "" or loT:find("banana", 1, true) or loT:find("balala", 1, true) or loT:find("2xrune", 1, true) or loT:find("x2rune", 1, true) or loT:find("topi", 1, true) then
+			title = "❄ YuseiHub Noel"
+		end
+		local content = tostring(s.Description or s.Desc or s.Content or "")
+		local loC = content:lower()
+		if loC:find("balala", 1, true) or loC:find("2xrune", 1, true) or loC:find("x2rune", 1, true) or loC:find("banana", 1, true) then
+			content = "❄ YuseiHub v8.0 Noel Royale • by Yusei"
 		end
 		pcall(function()
 			Library:Notify({
 				Title = title,
-				Content = s.Description or s.Desc or s.Content or "",
+				Content = content,
 				Duration = s.Duration or s.ShowTime or 5,
 			})
 		end)
