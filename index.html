@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YuseiHub v6.1 — Tết 2027 Edition</title>
+  <meta name="description" content="YuseiHub v6.1 Tết 2027 — Blox Fruits 8 Chế Độ: Main Hub, Kaitun Auto, Kaitun Max, Leviathan, Farm Fruit, Chest & Boss, Menu Hop Pro & Fluent Lite." />
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@500,700,900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div class="ambient-grid"></div>
+  <canvas id="nyCanvas"></canvas>
+
+  <div class="nav-shell">
+    <header class="nav-pill">
+      <a class="brand-link" href="#top">
+        <div class="brand-cat-badge" id="navCatSlot"></div>
+        <span class="brand-word display">YuseiHub</span>
+        <span class="brand-tag">TẾT 2027</span>
+      </a>
+
+      <nav class="nav-menu">
+        <a class="nav-item active" href="#preview">Giao Diện</a>
+        <a class="nav-item" href="#scripts">Scripts</a>
+        <a class="nav-item" href="#showcase">Showcase</a>
+        <a class="nav-item" href="#webhop">Web Hop</a>
+        <a class="nav-item" href="#developer">Yusei</a>
+      </nav>
+
+      <div class="nav-right">
+        <button class="pill-btn" id="btnBgm">
+          <span class="eq"><span></span><span></span><span></span></span>
+          <span id="bgmLbl">Nhạc nền</span>
+        </button>
+        <button class="pill-btn" id="btnBgmNext" style="padding:0 9px" title="Đổi bài">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+        </button>
+        <button class="pill-btn active" id="btnSfx" style="padding:0 9px" title="Âm thanh">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+        </button>
+        <div class="swatch-strip" title="Chủ đề (1–5)">
+          <button class="swatch-dot active" data-theme="HoangKim" style="background:#e63946"></button>
+          <button class="swatch-dot" data-theme="PhaoHoa" style="background:#38bdf8"></button>
+          <button class="swatch-dot" data-theme="HoaDao" style="background:#ff5d8f"></button>
+          <button class="swatch-dot" data-theme="NgocBich" style="background:#2ec4b6"></button>
+          <button class="swatch-dot" data-theme="BachKim" style="background:#f3dfb0"></button>
+        </div>
+      </div>
+    </header>
+  </div>
+
+  <main class="wrap" id="top">
+    <!-- CLEAN EDITORIAL HERO -->
+    <section class="hero">
+      <div class="hero-lantern l">
+        <svg width="34" height="68" viewBox="0 0 42 84" fill="none">
+          <line x1="21" y1="0" x2="21" y2="16" stroke="#F5C469" stroke-width="1.8"/>
+          <rect x="13" y="16" width="16" height="4" rx="2" fill="#F5C469"/>
+          <rect x="7" y="20" width="28" height="34" rx="13" fill="#B91C2E" stroke="#F5C469" stroke-width="1.5"/>
+          <rect x="13" y="54" width="16" height="4" rx="2" fill="#F5C469"/>
+          <line x1="21" y1="58" x2="21" y2="76" stroke="#F5C469" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="hero-lantern r">
+        <svg width="34" height="68" viewBox="0 0 42 84" fill="none">
+          <line x1="21" y1="0" x2="21" y2="16" stroke="#F5C469" stroke-width="1.8"/>
+          <rect x="13" y="16" width="16" height="4" rx="2" fill="#F5C469"/>
+          <rect x="7" y="20" width="28" height="34" rx="13" fill="#B91C2E" stroke="#F5C469" stroke-width="1.5"/>
+          <rect x="13" y="54" width="16" height="4" rx="2" fill="#F5C469"/>
+          <line x1="21" y1="58" x2="21" y2="76" stroke="#F5C469" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="eyebrow">
+        <span class="pulse"></span>
+        <span>Blox Fruits · <strong>v6.1 Tết 2027 Edition</strong></span>
+      </div>
+
+      <h1 class="display">
+        <span class="grad-title">YuseiHub</span><br/>
+        <span class="grad-accent">Tết 2027 Edition</span>
+      </h1>
+
+      <p class="hero-lead">
+        Trọn bộ 8 chế độ Blox Fruits tối ưu cho PC &amp; Mobile: Main Hub Việt hóa, Kaitun Auto, Kaitun Max, Leviathan, Farm Fruit, Chest &amp; Boss, Menu Hop 15 sự kiện và Fluent Lite.
+      </p>
+
+      <div class="cta-row">
+        <a class="cta-main" href="#scripts">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Lấy Script (Loadstring)
+        </a>
+        <a class="cta-ghost" href="#preview">Dùng Thử Giao Diện</a>
+        <a class="cta-ghost" href="#showcase">Xem Showcase</a>
+        <a class="cta-ghost" href="#webhop">Mở Web Hop</a>
+      </div>
+
+      <div class="hero-strip">
+        <div class="strip-cell"><div class="strip-val display">8</div><div class="strip-lbl">Chế Độ Script</div></div>
+        <div class="strip-cell"><div class="strip-val display" style="color:var(--jade)">v6.1</div><div class="strip-lbl">Tết 2027 Edition</div></div>
+        <div class="strip-cell"><div class="strip-val display" style="color:var(--gold)">5 Theme</div><div class="strip-lbl">Đổi Màu Trực Tiếp</div></div>
+        <div class="strip-cell"><div class="strip-val display" style="color:var(--blossom)">Không Key</div><div class="strip-lbl">Mở Là Dùng Ngay</div></div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: INTERACTIVE YUSEIHUB UI PREVIEW (LOADER -> REAL SCRIPT HUB, NO FAKE MOB FIGHTING) -->
+    <section class="sec" id="preview">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Giao Diện Trực Tiếp</div>
+          <h2 class="sec-title display">Trải Nghiệm YuseiHub</h2>
+          <p class="sec-desc">Chọn chế độ và bấm Khởi Chạy để mở bảng chức năng. Bấm Mèo Tết để ẩn hoặc hiện cửa sổ.</p>
+        </div>
+      </div>
+
+      <div class="sim-window">
+        <div class="sim-chrome">
+          <div class="traffic"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+          <span class="mono" style="font-size:11px;color:var(--sub)">Blox Fruits · Sea 3</span>
+          <span class="mono" style="font-size:11px;color:var(--jade)">60 FPS</span>
+        </div>
+
+        <div class="sim-stage" id="simStage">
+          <canvas id="gameWorldCanvas"></canvas>
+
+          <div class="live-hud-pill">
+            <span style="width:7px;height:7px;border-radius:50%;background:var(--jade)"></span>
+            <span style="color:var(--gold);font-weight:900">YuseiHub</span>
+            <span style="color:var(--dim)">·</span>
+            <span id="hudActiveMode" style="color:var(--text)">Sẵn sàng</span>
+            <button class="hud-stop" id="hudStopBtn">Dừng</button>
+          </div>
+
+          <div class="sim-island" id="simIsland">
+            <div style="width:30px;height:30px;border-radius:9px;background:var(--gold-soft);border:1px solid var(--hairline-hi);display:flex;align-items:center;justify-content:center;color:var(--gold);flex-shrink:0">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3.5 13.5 11.5 13.5 10.5 22 20.5 10.5 12.5 10.5 13 2"/></svg>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div id="simIslandTitle" style="font-size:12px;font-weight:800;color:var(--gold)">YuseiHub</div>
+              <div id="simIslandSub" style="font-size:11px;color:var(--sub)">Đang tải...</div>
+              <div class="island-track"><div class="island-fill" id="simIslandFill"></div></div>
+            </div>
+          </div>
+
+          <!-- Draggable Floating Cute New Year Cat -->
+          <div class="sim-cat-dock" id="simCatDock" title="Bấm để Ẩn/Hiện · Chuột phải Quick Menu">
+            <div id="simCatSlot" style="width:46px;height:46px"></div>
+            <span class="dock-dot"></span>
+            <div class="cry-tip">Bấm để mở lại YuseiHub</div>
+          </div>
+
+          <div class="sim-quick-pop" id="simQuickPop">
+            <button id="qpToggle">Ẩn / Hiện Giao Diện</button>
+            <button id="qpLoader">Đổi Chế Độ Script</button>
+            <button id="qpTheme">Đổi Chủ Đề Tết</button>
+            <button id="qpOled">Chế Độ OLED AFK</button>
+          </div>
+
+          <div class="oled-overlay" id="oledOverlay">
+            <div style="padding:26px;border-radius:20px;background:#10090c;border:1px solid var(--hairline-hi);text-align:center;max-width:340px">
+              <div class="display" style="font-size:21px;font-weight:700;color:var(--gold)">YuseiHub · OLED AFK</div>
+              <p style="margin-top:8px;font-size:13px;color:var(--sub)">Đã tắt hiển thị 3D để tiết kiệm tài nguyên.</p>
+              <button class="cta-main" id="oledExitBtn" style="margin-top:16px;height:38px;font-size:13px">Tắt Màn Đen</button>
+            </div>
+          </div>
+
+          <!-- LOADER VIEW -->
+          <div class="ingame-window" id="simLoaderWin">
+            <div class="ig-head">
+              <div style="display:flex;align-items:center;gap:12px">
+                <div style="width:42px;height:42px;border-radius:12px;background:rgba(0,0,0,0.4);border:1px solid var(--hairline-hi);display:flex;align-items:center;justify-content:center" id="loaderCatSlot"></div>
+                <div>
+                  <div class="display grad-title" style="font-size:20px;font-weight:700">YuseiHub</div>
+                  <div style="font-size:11.5px;color:var(--sub)">Blox Fruits · v6.1 Tết 2027</div>
+                </div>
+              </div>
+              <button class="pill-btn" id="simLoaderHide">–</button>
+            </div>
+            <div class="ig-nav">
+              <span style="font-size:11.5px;font-weight:700;color:var(--gold)">Chọn Chế Độ (8)</span>
+              <input id="simSearch" placeholder="Tìm nhanh..." style="width:170px;height:28px;padding:0 10px;border-radius:8px;background:rgba(0,0,0,0.45);border:1px solid var(--hairline);color:#fff;font-size:11.5px;outline:none" />
+            </div>
+            <div class="ig-body">
+              <div class="ig-modes" id="simModesGrid"></div>
+            </div>
+            <div class="ig-foot">
+              <span id="simLoaderFooterTxt" style="font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Main Hub · Farm Level, Boss, Raid, Sea Event, Quest &amp; PvP</span>
+              <button class="cta-main" id="simLaunchBtn" style="height:38px;padding:0 22px;font-size:13px;flex-shrink:0">Khởi Chạy</button>
+            </div>
+          </div>
+
+          <!-- LAUNCHED SCRIPT HUB VIEW -->
+          <div class="ingame-window hidden" id="simHubWin">
+            <div class="ig-head" style="flex:0 0 64px">
+              <div style="display:flex;align-items:center;gap:11px">
+                <div style="width:36px;height:36px;border-radius:11px;background:rgba(0,0,0,0.4);border:1px solid var(--hairline-hi);display:flex;align-items:center;justify-content:center" id="hubCatSlot"></div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span id="hubModeTitle" class="display" style="font-size:17px;font-weight:700;color:#fff">YuseiHub</span>
+                  <span id="hubModeTag" class="brand-tag">UPDATE 31</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="pill-btn" id="simHubSwitch">Đổi Chế Độ</button>
+                <button class="pill-btn" id="simHubHide">–</button>
+              </div>
+            </div>
+            <div class="hub-split">
+              <aside class="hub-side" id="hubSidebar"></aside>
+              <div class="hub-main" id="hubMainPanel"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: FULL LOADSTRING SCRIPTS BY CATEGORY -->
+    <section class="sec" id="scripts">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Scripts &amp; Loadstring</div>
+          <h2 class="sec-title display">Danh Sách Script Theo Từng Mục</h2>
+          <p class="sec-desc">Chọn đúng mục cần dùng, chỉnh nhanh thông số Kaitun nếu muốn rồi bấm sao chép loadstring dán vào executor.</p>
+        </div>
+        <button class="cta-main" id="btnCopyMainLoader" style="height:40px;padding:0 18px;font-size:13px">Copy Nhanh Loader Tổng Hợp</button>
+      </div>
+
+      <div id="scriptsTabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px"></div>
+      <div class="sc-grid" id="scriptsGrid"></div>
+    </section>
+
+    <!-- SECTION 3: MOTION-GRAPHICS SHOWCASE (SYNCED TO REAL TRACK) -->
+    <section class="sec" id="showcase">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Showcase</div>
+          <h2 class="sec-title display">Video Giới Thiệu YuseiHub</h2>
+          <p class="sec-desc">Trình diễn trực tiếp giao diện Loader, Main + Event, Kaitun V4/Darkbeard và Web Hop khớp nhịp nhạc gốc.</p>
+        </div>
+      </div>
+
+      <div class="phonk-shell">
+        <div class="phonk-stage" id="phonkStageBox">
+          <canvas id="trailerCanvas" width="1280" height="720"></canvas>
+          <audio id="showcaseAudio" src="assets/showcase_music.mp3" preload="auto"></audio>
+          <audio id="bgmAudio" src="assets/showcase_music.mp3" preload="auto" loop></audio>
+          <div class="phonk-overlay" id="trailerOverlay">
+            <div class="play-orb">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </div>
+            <span class="mono" style="font-size:12px;font-weight:700;letter-spacing:0.1em;color:var(--gold)">PHÁT SHOWCASE (0:56 · CÓ NHẠC GỐC)</span>
+          </div>
+        </div>
+        <div class="phonk-bar">
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <button class="cta-main" id="btnTrailerPlay" style="height:36px;padding:0 18px;font-size:12.5px">Phát Showcase</button>
+            <input id="trailerRange" type="range" min="0" max="56.16" step="0.05" value="0" style="flex:1;min-width:140px;accent-color:var(--gold);cursor:pointer" />
+            <span id="trailerTime" class="mono" style="font-size:12px;color:var(--gold)">0:00 / 0:56</span>
+            <button class="pill-btn active" id="btnTrailerMute" title="Bật / Tắt tiếng showcase">Âm: 100%</button>
+            <input id="trailerVol" type="range" min="0" max="1" step="0.05" value="1" style="width:72px;accent-color:var(--gold);cursor:pointer" title="Âm lượng showcase" />
+            <button class="pill-btn active" id="btnTrailerExport">Tải Video (.webm)</button>
+            <button class="pill-btn" id="btnTrailerFs">Toàn Màn Hình</button>
+          </div>
+          <div id="trailerChapters" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: WEB HOP PRO (COMPLETE 17-CATEGORY LIVE FINDER + AUTO HOP RADAR) -->
+    <section class="sec" id="webhop">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Server Finder</div>
+          <h2 class="sec-title display">Web Hop</h2>
+          <p class="sec-desc">Tìm nhanh server Rip Indra, Dough King, Mirage Island, Full Moon, Haki Colors &amp; Legendary Swords theo thời gian thực. Vào thẳng Roblox hoặc copy lệnh Lua trong 1 chạm.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button id="whBadge" class="pill-btn active" title="Bấm để đồng bộ lại">Đang kết nối...</button>
+          <div class="pill-btn" style="padding:0 10px;gap:6px;cursor:default">
+            <svg width="16" height="16" viewBox="0 0 24 24" style="transform:rotate(-90deg)">
+              <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2.6"/>
+              <circle id="whRefreshRing" cx="12" cy="12" r="9" fill="none" stroke="var(--gold)" stroke-width="2.6" stroke-dasharray="56.55" stroke-dashoffset="0" stroke-linecap="round"/>
+            </svg>
+            <select id="whAutoRefreshSel" aria-label="Chu kỳ tự động làm mới" style="background:transparent;border:0;color:var(--text);font-size:11.5px;font-weight:700;outline:none;cursor:pointer">
+              <option value="10" style="background:#120a0e">10s</option>
+              <option value="15" selected style="background:#120a0e">15s</option>
+              <option value="30" style="background:#120a0e">30s</option>
+              <option value="0" style="background:#120a0e">Tắt</option>
+            </select>
+          </div>
+          <button class="pill-btn" id="whRefresh" title="Làm mới (Phím R)">Làm Mới (<span id="whCd">15s</span>)</button>
+          <button class="pill-btn active" id="whOpenLuaBtn" title="Script Menu Hop In-Game">Script Hop</button>
+        </div>
+      </div>
+
+      <div class="bento-card wh-shell">
+        <div class="wh-stats">
+          <div class="wh-stat"><div class="k">Tổng Server</div><div class="v display" id="whTotal">0</div></div>
+          <div class="wh-stat"><div class="k">Mới (&lt; 90s)</div><div class="v display" id="whFresh" style="color:var(--jade)">0</div></div>
+          <div class="wh-stat"><div class="k">Còn Slot</div><div class="v display" id="whOpen" style="color:var(--sky)">0</div></div>
+          <div class="wh-stat"><div class="k">Độ Trễ Mạng</div><div class="v display" id="whLatency" style="color:var(--gold)">--ms</div></div>
+        </div>
+
+        <div id="whDemoBanner" class="wh-demo-banner hidden">
+          <span><strong>Chế độ xem trước:</strong> Chưa kết nối được máy chủ trực tiếp (hoặc đang mở cục bộ). Đang hiển thị dữ liệu mẫu đầy đủ 17 danh mục.</span>
+          <button id="whRetryLive" class="sv-btn primary" style="flex:0 0 auto;padding:6px 12px">Kết nối lại</button>
+        </div>
+
+        <div class="wh-grid">
+          <aside class="wh-cats" id="whCats"></aside>
+          <div>
+            <!-- BROWSER VIEW -->
+            <div id="whBrowserView">
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                <input id="whSearch" placeholder="Tìm tên Boss, sự kiện hoặc JobId... (Nhấn /)" style="flex:1;min-width:190px;height:34px;padding:0 12px;border-radius:10px;background:rgba(0,0,0,0.42);border:1px solid var(--hairline);color:#fff;font-size:12px;outline:none" />
+                <div style="display:flex;gap:5px;flex-wrap:wrap">
+                  <button class="pill-btn active" data-sea="all">Tất Cả</button>
+                  <button class="pill-btn" data-sea="1">Sea 1</button>
+                  <button class="pill-btn" data-sea="2">Sea 2</button>
+                  <button class="pill-btn" data-sea="3">Sea 3</button>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                  <button class="pill-btn" id="whOpenBtn">Còn chỗ (&lt; 12)</button>
+                  <button class="pill-btn" id="whFreshBtn">Mới (&lt; 90s)</button>
+                  <span id="whResultCount" style="font-size:11.5px;color:var(--sub);margin-left:4px"></span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span style="font-size:11.5px;color:var(--sub)">Sắp xếp:</span>
+                  <select id="whSort" class="hub-select" aria-label="Sắp xếp server">
+                    <option value="newest" style="background:#120a0e">Mới nhất</option>
+                    <option value="least" style="background:#120a0e">Ít người nhất</option>
+                    <option value="most" style="background:#120a0e">Đông người nhất</option>
+                  </select>
+                </div>
+              </div>
+              <div class="wh-servers" id="whGrid"></div>
+            </div>
+
+            <!-- AUTO HOP RADAR VIEW (100% RESTORED FROM ORIGINAL WEB HOP) -->
+            <div id="whAutoHopView" class="wh-auto-grid hidden">
+              <div class="wh-auto-panel">
+                <div>
+                  <h3 class="display" style="font-size:18px;font-weight:700">Auto Hop Radar</h3>
+                  <p style="font-size:12px;color:var(--sub);margin-top:2px">Tự động quét liên tục và mở Roblox, copy JobId hoặc gửi Discord Webhook khi thấy server phù hợp.</p>
+                </div>
+                <div>
+                  <div class="wh-field-lbl"><span>Sự kiện mục tiêu</span></div>
+                  <select id="whAutoEvent" class="wh-sel"></select>
+                </div>
+                <div>
+                  <div class="wh-field-lbl"><span>Tuổi server tối đa</span><span id="whAutoAgeVal" class="mono" style="color:var(--gold)">90s</span></div>
+                  <input id="whAutoAge" type="range" min="30" max="300" step="10" value="90" style="width:100%;accent-color:var(--gold)" />
+                </div>
+                <div>
+                  <div class="wh-field-lbl"><span>Số người chơi tối đa</span><span id="whAutoPlayersVal" class="mono" style="color:var(--jade)">11 / 12</span></div>
+                  <input id="whAutoPlayers" type="range" min="1" max="11" step="1" value="11" style="width:100%;accent-color:var(--gold)" />
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                  <div>
+                    <div class="wh-field-lbl"><span>Chu kỳ quét</span><span id="whAutoIntervalVal" class="mono" style="color:var(--sky)">5s</span></div>
+                    <input id="whAutoInterval" type="range" min="4" max="15" step="1" value="5" style="width:100%;accent-color:var(--gold)" />
+                  </div>
+                  <div>
+                    <div class="wh-field-lbl"><span>Lọc Sea</span></div>
+                    <select id="whAutoSea" class="wh-sel">
+                      <option value="all" style="background:#120a0e">Tất cả Sea</option>
+                      <option value="1" style="background:#120a0e">Sea 1</option>
+                      <option value="2" style="background:#120a0e">Sea 2</option>
+                      <option value="3" style="background:#120a0e">Sea 3</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <div class="wh-field-lbl"><span>Hành động khi tìm thấy</span></div>
+                  <select id="whAutoAction" class="wh-sel">
+                    <option value="roblox" style="background:#120a0e">Mở Roblox tự động (roblox://)</option>
+                    <option value="copy" style="background:#120a0e">Tự động Copy JobId</option>
+                    <option value="notify" style="background:#120a0e">Chỉ phát chuông &amp; hiện thông báo</option>
+                  </select>
+                </div>
+                <div class="hub-row">
+                  <div class="hub-row-info"><strong>Âm thanh cảnh báo</strong><span>Phát chuông khi khớp server mới</span></div>
+                  <button type="button" id="whAutoSound" class="sw on"></button>
+                </div>
+                <div>
+                  <div class="wh-field-lbl"><span>Discord Webhook (Tùy chọn)</span></div>
+                  <div style="display:flex;gap:6px">
+                    <input id="whWebhookInput" class="wh-input mono" type="url" placeholder="https://discord.com/api/webhooks/..." />
+                    <button id="whTestWebhook" class="pill-btn" style="height:36px;flex-shrink:0">Test</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:14px">
+                <div class="wh-radar-hero">
+                  <div class="wh-radar-orb" id="whRadarOrb">
+                    <div class="wh-sweep"></div>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.9" style="position:relative;z-index:2"><circle cx="12" cy="12" r="8" opacity="0.45"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="12" x2="17" y2="7"/></svg>
+                  </div>
+                  <div style="flex:1;min-width:190px">
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                      <span id="whRadarBadge" class="mono" style="font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,0.08);color:var(--sub)">ĐANG TẮT</span>
+                      <span class="mono" style="font-size:11px;color:var(--dim)">Space: Bật/Tắt</span>
+                    </div>
+                    <h4 id="whRadarHeadline" class="display" style="font-size:18px;font-weight:700">Sẵn sàng săn server</h4>
+                    <p id="whRadarSub" style="font-size:12px;color:var(--sub);margin-top:2px">Chọn sự kiện bên trái và bấm bắt đầu Auto Hop Radar.</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                      <button id="whToggleAutoBtn" class="cta-main" style="height:36px;padding:0 16px;font-size:12.5px">Bắt đầu Auto Hop Radar</button>
+                      <button id="whClearTried" class="pill-btn" style="height:36px">Xóa đã thử (<span id="whTriedCount">0</span>)</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="wh-auto-panel" style="flex:1">
+                  <div style="display:flex;align-items:center;justify-content:space-between">
+                    <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold)">Nhật ký quét trực tiếp</span>
+                    <button id="whClearLog" class="pill-btn" style="height:24px;font-size:10.5px">Xóa log</button>
+                  </div>
+                  <div id="whRadarLog" class="wh-log-list mono">
+                    <div class="wh-log-row" style="opacity:0.65">Chưa có hoạt động quét nào.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENU HOP IN-GAME LUA MODAL -->
+      <div id="whLuaModal" class="wh-modal-backdrop">
+        <div class="wh-modal">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div>
+              <h3 class="display" style="font-size:19px;font-weight:700">Menu Hop In-Game (Lua)</h3>
+              <p style="font-size:12px;color:var(--sub)">Kết nối trực tiếp tới endpoint /api/recent của Web Hop này.</p>
+            </div>
+            <button id="whCloseLuaModal" class="pill-btn">Đóng</button>
+          </div>
+          <pre id="whLuaCode" class="mono" style="padding:14px;border-radius:14px;background:rgba(0,0,0,0.5);border:1px solid var(--hairline);color:#e6f4ff;font-size:11.5px;overflow:auto;max-height:310px;white-space:pre-wrap;word-break:break-word"></pre>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+            <button id="whCopyLuaModal" class="cta-main" style="height:36px;padding:0 18px;font-size:12.5px">Sao chép Script</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: CLEAN BENTO FEATURES -->
+    <section class="sec" id="features">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Tính Năng</div>
+          <h2 class="sec-title display">Đầy Đủ Cho Blox Fruits Update 31</h2>
+        </div>
+      </div>
+
+      <div class="bento-grid">
+        <div class="bento-card span-7 bento-pad">
+          <div class="bento-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/></svg></div>
+          <h3>Sea Dungeons &amp; Fruit Shards</h3>
+          <p>Hỗ trợ đầy đủ Ocean Lairs ngoài vùng biển Danger 6, tự thu thập Fruit Shards nâng Skill Tree cho Venom Crawler, North Dragon và cày cấp tối đa 3,000.</p>
+        </div>
+        <div class="bento-card span-5 bento-pad">
+          <div class="bento-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3.5 13.5 11.5 13.5 10.5 22 20.5 10.5 12.5 10.5 13 2"/></svg></div>
+          <h3>Nhẹ &amp; Ổn Định</h3>
+          <p>Tối ưu riêng cho cả điện thoại lẫn PC, tích hợp FPS Boost và màn đen OLED AFK khi treo máy qua đêm.</p>
+        </div>
+        <div class="bento-card span-4 bento-pad">
+          <div class="bento-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
+          <h3>Kaitun V4 &amp; Pull Lever</h3>
+          <p>Hỗ trợ kéo đội Up Gear V4, tự săn Mirage Full Moon gạt cần và farm đủ Fragment dự trữ.</p>
+        </div>
+        <div class="bento-card span-4 bento-pad">
+          <div class="bento-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)"/></svg></div>
+          <h3>Kaitun Darkbeard</h3>
+          <p>Tự nhặt rương tìm Fist of Darkness, triệu hồi và tiêu diệt Darkbeard theo mục tiêu Dark Fragment.</p>
+        </div>
+        <div class="bento-card span-4 bento-pad">
+          <div class="bento-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/></svg></div>
+          <h3>Web Hop &amp; Đa Ngôn Ngữ</h3>
+          <p>Tìm nhanh server boss và sự kiện hiếm, chuyển đổi tức thì giữa 5 bảng màu Tết và 5 ngôn ngữ.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: DEVELOPER ! YUSEI & DISCORD RPC -->
+    <section class="sec" id="developer">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">Developer</div>
+          <h2 class="sec-title display">! Yusei</h2>
+        </div>
+      </div>
+
+      <div class="dev-layout">
+        <div class="dc-card">
+          <div class="dc-banner">
+            <span id="rpcLiveTag" class="mono" style="position:absolute;top:12px;right:14px;font-size:10px;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(16,17,22,0.78);border:1px solid var(--hairline-hi);color:var(--gold)">RPC</span>
+          </div>
+          <div class="dc-body">
+            <div class="dc-av-row">
+              <div class="dc-av-wrap">
+                <img class="dc-av" id="dcAv" src="https://cdn.discordapp.com/avatars/898004558922530827/41c6f1aa861c650e22bb3d9baf705b38.png?size=256" alt="! Yusei" />
+                <img class="dc-deco" id="dcDeco" src="https://cdn.discordapp.com/avatar-decoration-presets/a_a87e3efa4de2956331831681231ce63b.png?size=256" alt="" />
+                <span class="dc-dot" id="dcDot"></span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span class="brand-tag" style="display:inline-flex;align-items:center;gap:5px">
+                  <img src="https://cdn.discordapp.com/clan-badges/1409154451578552382/5751202247a7308793222261a8af5308.png?size=64" width="14" height="14" style="border-radius:3px" alt="BFC"/>
+                  BFC
+                </span>
+                <span title="HypeSquad Brilliance" style="color:#f47b67;display:inline-flex">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5zm0 3.3L17 8.4v7.2l-5 3.1-5-3.1V8.4l5-3.1z"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:baseline;gap:9px">
+              <h3 id="dcName" class="display" style="font-size:24px;font-weight:700">! Yusei</h3>
+              <span id="dcUser" class="mono" style="font-size:13px;color:var(--sub)">@.yuseii</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--sub);margin-top:4px">Creator of YuseiHub · Joined Oct 14, 2021</p>
+
+            <div class="rpc-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+                <span id="rpcHead" style="font-size:10.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--sub)">Playing a game</span>
+                <div style="display:flex;gap:4px">
+                  <button class="pill-btn active" data-rpc="0" style="height:24px;padding:0 8px;font-size:10px">Roblox</button>
+                  <button class="pill-btn" data-rpc="1" style="height:24px;padding:0 8px;font-size:10px">Code</button>
+                  <button class="pill-btn" data-rpc="2" style="height:24px;padding:0 8px;font-size:10px">Music</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:13px;margin-top:10px">
+                <div id="rpcCatSlot" style="width:54px;height:54px;border-radius:14px;background:rgba(230,57,70,0.18);border:1px solid var(--hairline-hi);display:flex;align-items:center;justify-content:center;flex-shrink:0"></div>
+                <div>
+                  <div id="rpcApp" style="font-size:14px;font-weight:800;color:#fff">Roblox · Blox Fruits</div>
+                  <div id="rpcDet" style="font-size:12.5px;color:#d6d0d2">YuseiHub New Year</div>
+                  <div id="rpcState" style="font-size:12px;color:var(--sub)">Sea 3 · Update 31</div>
+                  <div id="rpcTime" class="mono" style="font-size:11px;color:var(--jade);margin-top:2px">00:35:45 elapsed</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:16px;display:flex;gap:9px;flex-wrap:wrap">
+              <a class="cta-main" href="https://discord.com/users/898004558922530827" target="_blank" rel="noopener" style="height:40px;padding:0 18px;font-size:13px">Discord Profile</a>
+              <button class="cta-ghost" id="btnCopyDcId" style="height:40px;padding:0 16px;font-size:12.5px">Copy ID</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-card bento-pad" style="display:flex;flex-direction:column;justify-content:space-between;gap:18px">
+          <div>
+            <div class="sec-kicker">Liên Hệ</div>
+            <h3 class="display" style="font-size:23px;margin-top:6px">Hỗ Trợ &amp; Cập Nhật</h3>
+            <p style="margin-top:10px">
+              Mọi phản hồi về tính năng mới, báo lỗi hoặc cập nhật sau mỗi bản vá Blox Fruits vui lòng liên hệ trực tiếp qua Discord <strong>! Yusei (@.yuseii)</strong>.
+            </p>
+            <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="wh-stat"><div class="k">Phiên Bản</div><div class="v display" style="font-size:18px;color:var(--gold)">v6.1 Tết 2027</div></div>
+              <div class="wh-stat"><div class="k">Nền Tảng</div><div class="v display" style="font-size:18px;color:var(--jade)">PC &amp; Mobile</div></div>
+              <div class="wh-stat"><div class="k">Chế Độ</div><div class="v display" style="font-size:18px;color:var(--sky)">8 Scripts</div></div>
+              <div class="wh-stat"><div class="k">Discord</div><div class="v display" style="font-size:18px;color:var(--blossom)">@.yuseii</div></div>
+            </div>
+          </div>
+          <a class="cta-ghost" href="https://discord.com/users/898004558922530827" target="_blank" rel="noopener" style="justify-content:center;width:100%">Nhắn Tin Cho ! Yusei Trên Discord</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div>
+        <div class="display" style="font-size:20px;font-weight:700;margin-bottom:8px">YuseiHub</div>
+        <p>Blox Fruits Update 31 · New Year Edition.</p>
+      </div>
+      <div>
+        <h4>Mục Chính</h4>
+        <a href="#preview">Giao Diện</a>
+        <a href="#scripts">Scripts &amp; Loadstring</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#webhop">Web Hop</a>
+      </div>
+      <div>
+        <h4>Liên Hệ</h4>
+        <a href="https://discord.com/users/898004558922530827" target="_blank" rel="noopener">Discord · ! Yusei</a>
+        <p>Clan · BFC</p>
+      </div>
+      <div>
+        <h4>Chủ Đề (1–5)</h4>
+        <p>Tết Hoàng Kim · Pháo Hoa Đêm</p>
+        <p>Hoa Đào Xuân · Ngọc Bích · Bạch Kim</p>
+      </div>
+    </div>
+
+    <div class="footer-watermark display">YUSEIHUB</div>
+
+    <div class="footer-meta">
+      <span>© 2027 YuseiHub · by ! Yusei</span>
+      <span class="mono">v6.1 Tết 2027 Edition</span>
+    </div>
+  </footer>
+
+  <div class="site-toast" id="siteToast">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="color:var(--gold)"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+    <span id="siteToastText">Thông báo</span>
+  </div>
+
+  <script src="assets/audio.js"></script>
+  <script src="assets/trailer.js"></script>
+  <script src="assets/webhop.js"></script>
+  <script src="assets/scripts.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

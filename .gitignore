@@ -1,0 +1,6 @@
+.vercel
+node_modules
+Deploy_Vercel.bat
+Deploy_Vercel.ps1
+api/_scripts/
+*.lua
